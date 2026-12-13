@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/nye.php", "destination": "/nye", "permanent": true },
+    { "source": "/mondays.php", "destination": "/mondays", "permanent": true },
+    { "source": "/tuesdays.php", "destination": "/tuesdays", "permanent": true },
+    { "source": "/thursdays.php", "destination": "/thursdays", "permanent": true },
+    { "source": "/fridays.php", "destination": "/fridays", "permanent": true },
+    { "source": "/saturdays.php", "destination": "/saturdays", "permanent": true },
+    { "source": "/sundays.php", "destination": "/sundays", "permanent": true },
+    { "source": "/contact.php", "destination": "/contact", "permanent": true },
+    { "source": "/directions.php", "destination": "/directions", "permanent": true }
+  ],
+  "headers": [
+    {
+      "source": "/photos/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    }
+  ]
+}

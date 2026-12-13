@@ -1,0 +1,137 @@
+---
+// Design C home page. Led by "what's on tonight", then the week as a timetable.
+import AfterDark from '../../layouts/AfterDark.astro';
+import Mosaic from '../../components/Mosaic.astro';
+import Timetable from '../../components/Timetable.astro';
+import Visit from '../../components/Visit.astro';
+import InstagramEmbed from '../../components/InstagramEmbed.astro';
+import { site, week, nye, heroPicks, allFloor, allParty, floorThumb, partyThumb } from '../../data/site';
+
+const C = '/after-dark';
+// hand-picked photos first, then the rest in a fixed pseudo-random order
+const rest = allFloor.filter((n) => !heroPicks.includes(n)).sort((a, b) => ((a * 7919) % 121) - ((b * 7919) % 121));
+const wall = [...heroPicks, ...rest].map(floorThumb);
+---
+
+<AfterDark title="Bachata and Salsa Dancing and Lessons in Boston with Havana Club">
+  <section class="hero">
+    <Mosaic photos={wall} tiles={24} eager />
+    <div class="wrap hero__grid">
+      <div>
+        <p class="eyebrow">{site.address.area} · Since {site.founded}</p>
+        <h1 class="h">Boston's biggest <em>salsa &amp; bachata</em> dance parties</h1>
+        <p class="lede">{site.tagline}</p>
+      </div>
+      <a class="tonightcard on-acid" href="#week" data-tonight-card data-f-link>
+        <span class="tonightcard__label">
+          <span data-f="label">This week</span>
+          <span data-f="date"></span>
+        </span>
+        <strong data-f="title">Six nights of dancing</strong>
+        <span class="tonightcard__line" data-f="lessons">A lesson first, then the party.</span>
+        <span class="tonightcard__line" data-f="party"></span>
+        <span class="tonightcard__meta">
+          <span class="chip" data-f="doors"></span>
+          <span class="chip" data-f="age"></span>
+          <span class="chip" data-f="price"></span>
+          <span class="tonightcard__go">Details →</span>
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section welcome">
+    <div class="wrap welcome__grid">
+      <ul class="shouts">
+        {site.promises.map((p) => <li>{p}</li>)}
+      </ul>
+      <div>
+        <p class="lede">
+          Havana Club is the place to be every Monday, Tuesday, Thursday, Friday, Saturday, and Sunday night to join a
+          warm, welcoming community of salsa and bachata social dancers.
+        </p>
+        <p class="muted">
+          Conveniently located between Harvard and MIT, our parties offer a fun, healthy way to spend an evening — and
+          our community offers an engaging, healthy lifestyle.
+        </p>
+        <p class="muted">{site.policy}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="week" style="padding-top:0">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 class="h">The week</h2>
+        <p class="lede muted">Lessons first, then dancing. Pick a night for prices, dress code and the music mix.</p>
+      </div>
+      <Timetable rows={week} base={C} />
+    </div>
+  </section>
+
+  {
+    nye.show && (
+      <section class="section acid on-acid" id="nye">
+        <div class="wrap acid__grid">
+          <div>
+            <p class="countdown" data-countdown={nye.startsAt} />
+            <h2 class="h">New Year's Eve</h2>
+            <p class="lede">
+              {nye.edition} annual · {nye.dateLabel}. {nye.headline}
+            </p>
+          </div>
+          <div>
+            <ul class="acid__facts">
+              {nye.prices.map((p) => (
+                <li>
+                  <b>{p.amount}</b>
+                  <span>{p.label}</span>
+                </li>
+              ))}
+              <li>
+                <b>{nye.age}</b>
+                <span>Champagne toast, hors d'oeuvres, lessons and dancing</span>
+              </li>
+            </ul>
+            <a class="btn btn--ink" href={`${C}/nye`}>
+              Details and tickets
+            </a>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section parties" id="parties">
+    <div class="wrap parties__grid">
+      <Mosaic photos={allParty.map(partyThumb)} tiles={6} />
+      <div>
+        <h2 class="h h2">Have your party with Havana Club!</h2>
+        <ul class="asks">
+          <li>Birthday?</li>
+          <li>Outing w/ co-workers?</li>
+          <li>Bachelorettes?</li>
+        </ul>
+        <p class="lede" style="margin-bottom:1.5rem">Join us!</p>
+        <a class="btn" href={`${C}/contact`}>Get in touch</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="instagram" style="padding-top:0">
+    <div class="wrap parties__grid">
+      <div>
+        <h2 class="h h2" style="margin-bottom:1.25rem">Follow us on Instagram</h2>
+        <p class="lede" style="margin-bottom:1.5rem">
+          The latest from Havana Club: tonight's party, special events and schedule changes.
+        </p>
+        <a class="btn" href={site.instagram} target="_blank" rel="noopener">
+          {site.instagramHandle} <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <InstagramEmbed />
+    </div>
+  </section>
+
+  <Visit />
+</AfterDark>

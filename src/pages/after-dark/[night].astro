@@ -1,0 +1,127 @@
+---
+import AfterDark from '../../layouts/AfterDark.astro';
+import Mosaic from '../../components/Mosaic.astro';
+import Timetable from '../../components/Timetable.astro';
+import Visit from '../../components/Visit.astro';
+import { nights, week, floorThumb, photosForNight, type Night } from '../../data/site';
+
+export function getStaticPaths() {
+  return nights.map((night, index) => ({ params: { night: night.slug }, props: { night, index } }));
+}
+
+interface Props {
+  night: Night;
+  index: number;
+}
+
+const C = '/after-dark';
+const { night, index } = Astro.props;
+const photos = photosForNight(index).map(floorThumb);
+const mixLabel = 'Music mix: ' + night.music.map((m) => `${m.pct}% ${m.style}`).join(', ');
+const [lessons, dancing] = night.schedule.slice(1);
+---
+
+<AfterDark title={night.seoTitle} description={night.blurb}>
+  <Mosaic photos={photos} tiles={6} class="strip" eager />
+
+  <div class="wrap">
+    <header class="nightintro">
+      <p class="eyebrow">Every {night.dayName}</p>
+      <h1 class="h">{night.title}</h1>
+      <p class="lede">{night.kicker}</p>
+    </header>
+
+    <dl class="facts">
+      <div>
+        <dt>Doors</dt>
+        <dd>{night.schedule[0].time}</dd>
+      </div>
+      <div>
+        <dt>Lessons</dt>
+        <dd>
+          {lessons.time}
+          {lessons.note && <small>{lessons.note}</small>}
+        </dd>
+      </div>
+      <div>
+        <dt>Dancing</dt>
+        <dd>{dancing.time}</dd>
+      </div>
+      <div>
+        <dt>Admission</dt>
+        <dd>
+          {night.prices.map((p) => p.amount).join(' / ')}
+          <small>{night.prices.map((p) => p.label).join(' / ')}</small>
+        </dd>
+      </div>
+      <div>
+        <dt>Ages</dt>
+        <dd>{night.age}</dd>
+      </div>
+    </dl>
+  </div>
+
+  <section class="section">
+    <div class="wrap details">
+      <div>
+        <h2>About the night</h2>
+        <p class="lede">{night.blurb}</p>
+
+        <h2>The music</h2>
+        <div class="mix__bar" role="img" aria-label={mixLabel}>
+          {night.music.map((m) => <span style={`flex:${m.pct} 0 0`} />)}
+        </div>
+        <ul class="mix__legend" aria-hidden="true">
+          {
+            night.music.map((m) => (
+              <li>
+                <i />
+                {m.pct}% {m.style}
+              </li>
+            ))
+          }
+        </ul>
+
+        <ul class="stars" style="margin-top:2.25rem">
+          {night.notes.map((n) => <li>{n}</li>)}
+        </ul>
+      </div>
+      <div>
+        <h2>Good to know</h2>
+        <dl class="rows">
+          <div>
+            <dt>Bar</dt>
+            <dd>{night.bar}</dd>
+          </div>
+          <div>
+            <dt>Dress code</dt>
+            <dd>{night.dress}</dd>
+          </div>
+          {
+            night.priceNote && (
+              <div>
+                <dt>Admission</dt>
+                <dd>{night.priceNote}</dd>
+              </div>
+            )
+          }
+          <div>
+            <dt>Conduct</dt>
+            <dd>Parties have a zero tolerance policy toward bad behavior.</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 class="h">The rest of the week</h2>
+      </div>
+      <Timetable rows={week} base={C} />
+    </div>
+  </section>
+
+  <Visit />
+</AfterDark>

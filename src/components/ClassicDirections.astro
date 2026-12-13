@@ -1,0 +1,27 @@
+---
+import MapEmbed from './MapEmbed.astro';
+import { site, directions } from '../data/site';
+
+interface Props {
+  as?: 'h1' | 'h2';
+}
+
+const { as: Heading = 'h2' } = Astro.props;
+const ways = [directions.walking, directions.driving, directions.parking];
+---
+
+<section class="block" id="directions">
+  <Heading class="block__title">Directions</Heading>
+  <p class="address">{site.address.full}</p>
+  <div class="ways">
+    {
+      ways.map((w) => (
+        <div>
+          <h3>{w.title}</h3>
+          <p>{w.body}</p>
+        </div>
+      ))
+    }
+  </div>
+  <div class="mapwrap"><MapEmbed /></div>
+</section>

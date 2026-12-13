@@ -1,0 +1,43 @@
+---
+import Classic from '../layouts/Classic.astro';
+import { site } from '../data/site';
+
+const B = '';
+---
+
+<Classic title="Contact Havana Club" description="How to get in touch with Havana Club.">
+  <section class="block">
+    <div class="page page--single">
+      <div>
+        <p class="kicker">Contact</p>
+        <h1>Get in touch</h1>
+        <dl class="rows">
+          <div>
+            <dt>By text</dt>
+            <dd>
+              <a class="link" href={site.smsHref}>{site.phone}</a>
+              <small>
+                Please contact via TEXT. There just isn't enough time to answer 100 calls a day/night. Texts work
+                much, much better. Thanks!
+              </small>
+            </dd>
+          </div>
+          <div>
+            <dt>By e-mail</dt>
+            <dd><a class="link" href={`mailto:${site.email}`}>{site.email}</a></dd>
+          </div>
+          <div>
+            <dt>Instagram</dt>
+            <dd>
+              <a class="link" href={site.instagram} target="_blank" rel="noopener">{site.instagramHandle}</a>
+            </dd>
+          </div>
+          <div>
+            <dt>In person</dt>
+            <dd><a class="link" href={`${B}/directions`}>{site.address.full}</a></dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+</Classic>

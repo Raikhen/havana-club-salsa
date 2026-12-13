@@ -1,0 +1,1476 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Design B — "Classic".
+   The site Havana Club already has, in the same order and the same colours
+   (orange dots, maroon masthead, red notice, yellow accents), rebuilt so it
+   is sharp, roomy and works on a phone.
+   ───────────────────────────────────────────────────────────────────────── */
+
+:root {
+  --orange: oklch(0.77 0.155 62);
+  --orange-dot: oklch(0.72 0.165 56);
+  --maroon: oklch(0.33 0.115 22);
+  --maroon-deep: oklch(0.26 0.09 22);
+  --red: oklch(0.56 0.215 28);
+  --yellow: oklch(0.9 0.155 92);
+  --butter: oklch(0.96 0.06 92);
+  --cream: oklch(0.985 0.014 85);
+  --ink: oklch(0.25 0.04 25);
+  --ink-soft: oklch(0.42 0.05 25);
+  --line: oklch(0.88 0.035 70);
+
+  --display: 'Abril Fatface', 'Bodoni 72', Didot, Georgia, serif;
+  --body: 'Rubik Variable', 'Rubik', ui-sans-serif, system-ui, sans-serif;
+
+  --step--1: clamp(0.84rem, 0.8rem + 0.15vw, 0.93rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.12rem);
+  --step-1: clamp(1.2rem, 1.1rem + 0.5vw, 1.5rem);
+  --step-2: clamp(1.6rem, 1.3rem + 1.4vw, 2.4rem);
+  --step-3: clamp(2.1rem, 1.5rem + 3vw, 3.8rem);
+
+  --pad: clamp(1.25rem, 4vw, 3.25rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  /* the original's dotted orange wallpaper, redrawn in CSS */
+  background:
+    radial-gradient(circle, var(--orange-dot) 0 2.5px, transparent 3px) 0 0 / 16px 16px,
+    var(--orange);
+  padding: clamp(0.4rem, 2vw, 1.5rem) clamp(0.4rem, 2.5vw, 2rem) 7.5rem;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--maroon);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.on-dark :focus-visible {
+  outline-color: var(--yellow);
+}
+
+::selection {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── the sheet: one continuous page on the wallpaper ────────────────────── */
+
+.sheet {
+  max-width: 70rem;
+  margin-inline: auto;
+  background: var(--cream);
+  border-radius: clamp(14px, 2vw, 26px);
+  overflow: clip;
+  box-shadow: 0 30px 60px -30px oklch(0.3 0.1 40 / 0.55);
+}
+
+/* ── notice (one slim red line: tonight's status, plus what's coming up) ─ */
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.15rem 1.5rem;
+  background: var(--red);
+  color: var(--cream);
+  padding: 0.55rem var(--pad);
+  font-weight: 600;
+  font-size: var(--step--1);
+  line-height: 1.35;
+}
+
+.notice__tonight {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+}
+
+.notice__dot {
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--yellow);
+  translate: 0 -0.05em;
+}
+
+.notice__dot[data-state='closed'] {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--yellow);
+}
+
+.notice a {
+  color: var(--yellow);
+  text-underline-offset: 0.18em;
+}
+
+.notice__nye {
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  /* "New Year's" is in the menu */
+  .notice__nye {
+    display: none;
+  }
+}
+
+/* ── header: brand and navigation ───────────────────────────────────────── */
+/* Three navigation styles live here for review, chosen by html[data-nav]:
+     1  a strip of tabs under the masthead (it scrolls sideways on a phone)
+     2  links in the masthead with a "Nights" dropdown; a menu button on a phone (default)
+     3  a slim bar that stays at the top while you scroll; a menu button on a phone
+   Once one is chosen, delete the rules of the other two (see README). */
+
+.head {
+  background: var(--maroon);
+  color: var(--cream);
+}
+
+.masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding: clamp(0.8rem, 2vw, 1.4rem) var(--pad);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.65rem, 1.5vw, 1.15rem);
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.brand img {
+  width: clamp(50px, 6vw, 74px);
+  flex: none;
+  transform-origin: 50% 90%;
+  animation: sway 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes sway {
+  from {
+    rotate: -5deg;
+  }
+  to {
+    rotate: 5deg;
+  }
+}
+
+.masthead__name {
+  display: block;
+  font-family: var(--display);
+  font-size: clamp(2rem, 1.1rem + 3vw, 3.5rem);
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.masthead__tag {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--yellow);
+  font-weight: 500;
+  font-size: var(--step--1);
+  line-height: 1.3;
+}
+
+/* links in the masthead (styles 2 and 3, wide screens) */
+
+.navline {
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+  flex: none;
+}
+
+.navline a,
+.drop__btn {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.6em 0.8em;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--cream);
+  font: 700 var(--step--1) / 1.2 var(--body);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.navline a:hover,
+.drop__btn:hover,
+.drop.is-open .drop__btn {
+  background: oklch(1 0 0 / 0.13);
+}
+
+.navline a[aria-current='page'],
+.drop__btn[data-current] {
+  color: var(--yellow);
+}
+
+.drop {
+  position: relative;
+}
+
+.drop__btn::after {
+  content: '';
+  width: 0.42em;
+  height: 0.42em;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+  translate: 0 -0.15em;
+}
+
+.drop__panel {
+  display: none;
+  position: absolute;
+  z-index: 50;
+  top: 100%;
+  left: 0;
+  min-width: 18rem;
+  padding: 0.45rem;
+  border-radius: 14px;
+  background: var(--cream);
+  box-shadow: 0 18px 40px -12px oklch(0.2 0.08 22 / 0.6);
+}
+
+.drop:hover .drop__panel,
+.drop:focus-within .drop__panel,
+.drop.is-open .drop__panel {
+  display: block;
+}
+
+.navline .drop__panel a {
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.25rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 9px;
+  color: var(--ink);
+  font-size: var(--step-0);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.navline .drop__panel a:hover {
+  background: var(--butter);
+}
+
+.navline .drop__panel a[aria-current='page'] {
+  color: var(--red);
+}
+
+.drop__panel small,
+.menu__nights small {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.drop__panel small {
+  color: var(--ink-soft);
+}
+
+/* style 3 lists the days themselves instead of a dropdown */
+.navline__days {
+  display: none;
+  margin-inline: 0.25rem;
+  padding: 0.15rem;
+  border-radius: 999px;
+  background: oklch(1 0 0 / 0.1);
+}
+
+.navline__days a {
+  padding: 0.45em 0.65em;
+}
+
+/* the menu button and its panel (styles 2 and 3, narrow screens) */
+
+.menubtn {
+  display: none;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 1.5px solid oklch(1 0 0 / 0.35);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--cream);
+  cursor: pointer;
+}
+
+.menubtn__bars {
+  display: grid;
+  gap: 5px;
+  width: 1.3rem;
+}
+
+.menubtn__bars i {
+  display: block;
+  height: 2.5px;
+  border-radius: 2px;
+  background: currentColor;
+  transition:
+    translate 0.2s,
+    rotate 0.2s,
+    opacity 0.2s;
+}
+
+.menubtn[aria-expanded='true'] i:nth-child(1) {
+  translate: 0 7.5px;
+  rotate: 45deg;
+}
+
+.menubtn[aria-expanded='true'] i:nth-child(2) {
+  opacity: 0;
+}
+
+.menubtn[aria-expanded='true'] i:nth-child(3) {
+  translate: 0 -7.5px;
+  rotate: -45deg;
+}
+
+.menu {
+  display: none;
+  background: var(--maroon-deep);
+  padding: 0.75rem var(--pad) 0.9rem;
+}
+
+.menu ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.menu a {
+  display: block;
+  color: var(--cream);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.menu__nights a {
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  background: oklch(1 0 0 / 0.08);
+  line-height: 1.25;
+}
+
+.menu__nights b {
+  display: block;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 1.25rem;
+}
+
+.menu__nights small {
+  color: var(--yellow);
+}
+
+.menu__more {
+  margin-top: 0.6rem;
+}
+
+.menu__more a {
+  padding: 0.55rem 0.75rem;
+  font-size: var(--step--1);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.menu a[aria-current='page'] {
+  box-shadow: inset 0 0 0 1.5px var(--yellow);
+  border-radius: 10px;
+}
+
+@media (max-width: 899px) {
+  .navline {
+    display: none;
+  }
+  .menubtn {
+    display: grid;
+  }
+  /* without JavaScript the links simply stay open */
+  .menu.is-open,
+  html:not(.js) .menu {
+    display: block;
+  }
+}
+
+/* style 1: tabs */
+
+.tabs {
+  display: none;
+  background: var(--maroon-deep);
+}
+
+.tabs ul {
+  display: flex;
+  padding-inline: calc(var(--pad) - 0.5rem);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tabs ul::-webkit-scrollbar {
+  display: none;
+}
+
+.tabs li {
+  flex: 1 0 auto;
+}
+
+.tabs a {
+  display: block;
+  padding: 0.8rem 0.5rem 0.6rem;
+  border-bottom: 3px solid transparent;
+  color: var(--cream);
+  font: 700 var(--step--1) / 1.2 var(--body);
+  letter-spacing: 0.07em;
+  text-align: center;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s;
+}
+
+.tabs a:hover {
+  background: oklch(1 0 0 / 0.08);
+}
+
+.tabs a[aria-current='page'] {
+  color: var(--yellow);
+  border-bottom-color: var(--yellow);
+}
+
+.tabs .short {
+  display: none;
+}
+
+@media (max-width: 1000px) {
+  .tabs .full {
+    display: none;
+  }
+  .tabs .short {
+    display: inline;
+  }
+}
+
+html[data-nav='1'] .tabs {
+  display: block;
+}
+
+html[data-nav='1'] .navline,
+html[data-nav='1'] .menubtn,
+html[data-nav='1'] .menu {
+  display: none !important;
+}
+
+/* style 3: slim and sticky */
+
+html[data-nav='3'] .head {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  box-shadow: 0 8px 18px -10px oklch(0.2 0.08 22 / 0.7);
+}
+
+html[data-nav='3'] .masthead {
+  padding-block: 0.45rem;
+}
+
+html[data-nav='3'] .brand img {
+  width: 38px;
+}
+
+html[data-nav='3'] .masthead__name {
+  font-size: 1.6rem;
+}
+
+html[data-nav='3'] .masthead__tag,
+html[data-nav='3'] .drop {
+  display: none;
+}
+
+html[data-nav='3'] .navline__days {
+  display: flex;
+}
+
+html[data-nav='3'] [id] {
+  scroll-margin-top: 4.5rem;
+}
+
+@media (max-width: 560px) {
+  .masthead {
+    padding-block: 0.55rem;
+  }
+  .brand img {
+    width: 40px;
+  }
+  .masthead__name {
+    font-size: 1.8rem;
+  }
+  .masthead__tag {
+    display: none;
+  }
+}
+
+/* review aid: the "Menu" pill above the design switcher */
+
+.navpick {
+  position: fixed;
+  z-index: 1000;
+  left: 50%;
+  bottom: 3.6rem;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.3rem;
+  border-radius: 999px;
+  background: #17110f;
+  color: #fff;
+  font: 600 13px/1 ui-sans-serif, system-ui, sans-serif;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
+  white-space: nowrap;
+}
+
+.navpick__label {
+  padding: 0 0.5rem 0 0.7rem;
+  opacity: 0.6;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.navpick button {
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.navpick button:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+
+.navpick button[aria-pressed='true'] {
+  background: #fff;
+  color: #17110f;
+}
+
+html.bare .navpick,
+html.bare .vs {
+  display: none;
+}
+
+@media (max-width: 520px) {
+  .navpick__label {
+    display: none;
+  }
+}
+
+@media print {
+  .navpick {
+    display: none;
+  }
+}
+
+/* ── opening row: slideshow + "Learn & Dance" box ───────────────────────── */
+
+.opening {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+}
+
+.opening__box {
+  background: var(--butter);
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.1rem;
+}
+
+.opening__box h1 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: var(--step-3);
+  line-height: 1;
+  color: var(--red);
+}
+
+.opening__box h1 span {
+  display: block;
+  color: var(--maroon);
+  font-size: 0.72em;
+  margin-top: 0.15em;
+}
+
+.ticks li {
+  position: relative;
+  padding: 0.22rem 0 0.22rem 1.9rem;
+  font-weight: 600;
+}
+
+.ticks li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.5em;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--cream), var(--cream)) 50% 50% / 55% 2.5px no-repeat,
+    linear-gradient(var(--cream), var(--cream)) 50% 50% / 2.5px 55% no-repeat,
+    var(--red);
+}
+
+/* side by side, the slideshow is as tall as the box next to it */
+@media (min-width: 821px) {
+  .opening > .show {
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 26rem;
+  }
+}
+
+@media (max-width: 820px) {
+  .opening {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── slideshow ──────────────────────────────────────────────────────────── */
+
+.show {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: var(--maroon-deep);
+}
+
+.show__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.show__img.is-on {
+  opacity: 1;
+  animation: drift 7s ease-out both;
+}
+
+@keyframes drift {
+  from {
+    scale: 1.07;
+  }
+  to {
+    scale: 1;
+  }
+}
+
+.show__bar {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.2rem;
+  border-radius: 999px;
+  background: oklch(0.2 0.05 22 / 0.78);
+  color: var(--cream);
+  font-size: var(--step--1);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.show__bar button {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.show__bar button:hover {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.show__bar button:focus-visible {
+  outline-color: var(--yellow);
+}
+
+.show__bar span {
+  min-width: 4.6em;
+  text-align: center;
+}
+
+/* ── sections inside the sheet ──────────────────────────────────────────── */
+
+.block {
+  padding: clamp(2rem, 5vw, 3.75rem) var(--pad);
+}
+
+.block + .block {
+  border-top: 1px solid var(--line);
+}
+
+.block__title {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: var(--step-3);
+  line-height: 1.05;
+  color: var(--maroon);
+  margin-bottom: 1.25rem;
+}
+
+.lede {
+  font-size: var(--step-1);
+  line-height: 1.45;
+}
+
+.note {
+  margin-top: 1.25rem;
+  font-weight: 700;
+  color: var(--maroon);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.7em 1.25em;
+  border-radius: 999px;
+  background: var(--red);
+  color: var(--cream);
+  font-weight: 700;
+  line-height: 1.1;
+  text-decoration: none;
+  transition:
+    background-color 0.2s,
+    translate 0.2s var(--ease-out);
+}
+
+.btn:hover {
+  background: var(--maroon);
+  translate: 0 -2px;
+}
+
+.btn--yellow {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.btn--yellow:hover {
+  background: var(--cream);
+}
+
+.link {
+  font-weight: 700;
+  color: var(--red);
+  text-underline-offset: 0.2em;
+}
+
+.link:hover {
+  color: var(--maroon);
+}
+
+/* ── the six nights ─────────────────────────────────────────────────────── */
+
+.nights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.9rem, 2vw, 1.5rem);
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  background: var(--cream);
+  border: 1.5px solid var(--line);
+  overflow: hidden;
+  text-decoration: none;
+  transition:
+    translate 0.25s var(--ease-out),
+    box-shadow 0.25s var(--ease-out),
+    border-color 0.25s;
+}
+
+.card:hover {
+  translate: 0 -5px;
+  border-color: var(--maroon);
+  box-shadow: 0 18px 30px -18px oklch(0.3 0.1 22 / 0.5);
+}
+
+.card__head {
+  background: var(--maroon);
+  color: var(--cream);
+  padding: 1rem 1.2rem 0.95rem;
+}
+
+.card__title {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: var(--step-2);
+  line-height: 1.1;
+}
+
+.card__style {
+  margin-top: 0.2rem;
+  font-size: var(--step--1);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--yellow);
+}
+
+.card__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem 1.2rem 1.15rem;
+}
+
+.card__rows > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding-block: 0.4rem;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.card__rows dd {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.card__foot {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: auto;
+  padding-top: 0.85rem;
+}
+
+.card__more {
+  margin-left: auto;
+}
+
+.age {
+  display: inline-block;
+  white-space: nowrap;
+  padding: 0.15em 0.65em;
+  border-radius: 999px;
+  background: var(--butter);
+  font-weight: 700;
+  font-size: var(--step--1);
+}
+
+.card__more {
+  font-weight: 700;
+  color: var(--red);
+}
+
+.card:hover .card__more {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.card__flag {
+  display: none;
+  position: absolute;
+  top: 0.8rem;
+  right: 0.8rem;
+  padding: 0.2em 0.7em;
+  border-radius: 999px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.card.is-tonight .card__flag {
+  display: block;
+}
+
+.card.is-tonight .card__head {
+  background: var(--red);
+}
+
+@media (max-width: 900px) {
+  .nights {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .nights {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── instagram ──────────────────────────────────────────────────────────── */
+
+/* a maroon mount, so Instagram's white card doesn't melt into the cream page */
+.insta .ig {
+  border: 9px solid var(--maroon);
+  border-radius: 24px;
+  background: var(--maroon);
+  box-shadow: 0 18px 30px -18px oklch(0.3 0.1 22 / 0.5);
+}
+
+.mapwrap {
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.insta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: center;
+}
+
+.insta .lede {
+  margin-bottom: 1.25rem;
+}
+
+@media (max-width: 820px) {
+  .insta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── directions ─────────────────────────────────────────────────────────── */
+
+.address {
+  font-size: var(--step-2);
+  font-family: var(--display);
+  line-height: 1.15;
+  color: var(--red);
+  margin-bottom: 1rem;
+}
+
+.ways {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  margin-top: 1.75rem;
+}
+
+.ways h3 {
+  font-size: var(--step-0);
+  font-weight: 700;
+  color: var(--maroon);
+  margin-bottom: 0.3rem;
+}
+
+@media (max-width: 760px) {
+  .ways {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── bring your group ───────────────────────────────────────────────────── */
+
+.party {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(1.25rem, 4vw, 3rem);
+  padding: clamp(1.75rem, 4.5vw, 3.5rem) var(--pad);
+  background: var(--maroon);
+  color: var(--cream);
+}
+
+.party__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
+}
+
+.party__kicker {
+  font-size: var(--step--1);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--yellow);
+}
+
+.party__text h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: var(--step-3);
+  line-height: 1.02;
+}
+
+.party__text .btn {
+  margin-top: 0.4rem;
+}
+
+/* one large photo and two smaller ones */
+.party__photos {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 0.6rem;
+  aspect-ratio: 16 / 9;
+}
+
+.party__photos img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.party__photos img:first-child {
+  grid-row: span 2;
+}
+
+@media (max-width: 820px) {
+  .party {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .party__photos {
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: auto;
+    gap: 0.4rem;
+    aspect-ratio: auto;
+  }
+  .party__photos img {
+    aspect-ratio: 1;
+    border-radius: 9px;
+  }
+  .party__photos img:first-child {
+    grid-row: auto;
+  }
+}
+
+/* ── inner pages (a night, NYE, contact, directions) ────────────────────── */
+
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: clamp(1.75rem, 4vw, 3.5rem);
+  align-items: start;
+}
+
+.page--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.kicker {
+  font-size: var(--step--1);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 0.5rem;
+}
+
+.page h1 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: var(--step-3);
+  line-height: 1.02;
+  color: var(--maroon);
+  margin-bottom: 0.75rem;
+}
+
+.shout {
+  font-family: var(--display);
+  font-size: var(--step-1);
+  line-height: 1.25;
+  color: var(--red);
+  margin-bottom: 1rem;
+}
+
+.page h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: var(--step-2);
+  line-height: 1.1;
+  color: var(--maroon);
+  margin: 2rem 0 0.75rem;
+}
+
+.rows > * {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 0.42fr) minmax(0, 1fr);
+  gap: 0 1.25rem;
+  padding-block: 0.7rem;
+  border-top: 1px solid var(--line);
+}
+
+.rows > *:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.rows dt,
+.rows .t {
+  font-weight: 700;
+  color: var(--maroon);
+}
+
+.rows small {
+  display: block;
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+}
+
+.prices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.prices li {
+  flex: 1 1 9rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 14px;
+  background: var(--butter);
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+.prices b {
+  display: block;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: var(--step-2);
+  line-height: 1;
+  color: var(--red);
+  margin-bottom: 0.25rem;
+}
+
+.side {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.side .show {
+  border-radius: 16px;
+}
+
+.mix__bar {
+  display: flex;
+  gap: 3px;
+  height: 2.4rem;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.mix__bar span:nth-child(1) {
+  background: var(--red);
+}
+
+.mix__bar span:nth-child(2) {
+  background: var(--orange);
+}
+
+.mix__bar span:nth-child(3) {
+  background: var(--maroon);
+}
+
+.mix__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.25rem;
+  margin-top: 0.6rem;
+  font-weight: 600;
+  font-size: var(--step--1);
+}
+
+.mix__legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.mix__legend i {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+}
+
+.mix__legend li:nth-child(1) i {
+  background: var(--red);
+}
+
+.mix__legend li:nth-child(2) i {
+  background: var(--orange);
+}
+
+.mix__legend li:nth-child(3) i {
+  background: var(--maroon);
+}
+
+@media (max-width: 820px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .side {
+    order: -1;
+  }
+}
+
+@media (max-width: 480px) {
+  .rows > * {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── footer ─────────────────────────────────────────────────────────────── */
+
+.foot {
+  max-width: 70rem;
+  margin-inline: auto;
+  padding: 1.1rem var(--pad) 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem 1.5rem;
+  color: var(--maroon-deep);
+  font-weight: 600;
+  font-size: var(--step--1);
+}
+
+.foot ul {
+  display: flex;
+  gap: 1.1rem;
+}
+
+.foot a {
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+}
+
+.legal {
+  flex-basis: 100%;
+  opacity: 0.85;
+}
+
+/* ── phones: the same page, packed tighter ──────────────────────────────── */
+
+.card__age {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  :root {
+    --pad: 1rem;
+  }
+  .notice {
+    padding-block: 0.4rem;
+    font-size: 0.8rem;
+  }
+  .opening__box {
+    padding-block: 1.1rem 1.25rem;
+    gap: 0.7rem;
+  }
+  .ticks li {
+    padding-block: 0.12rem;
+  }
+  .block {
+    padding-block: 1.5rem;
+  }
+  .block__title {
+    margin-bottom: 0.7rem;
+  }
+  .lede {
+    font-size: 1.1rem;
+  }
+  .ways {
+    gap: 0.9rem;
+    margin-top: 1rem;
+  }
+
+  /* a night card becomes two short lines: the name, then the three times */
+  .nights {
+    gap: 0.6rem;
+  }
+  .card {
+    border-radius: 12px;
+  }
+  .card__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.6rem;
+    padding: 0.5rem 0.8rem 0.45rem;
+  }
+  .card.is-tonight .card__head {
+    padding-right: 5.6rem;
+  }
+  .card__title {
+    font-size: 1.45rem;
+  }
+  .card__style {
+    margin-top: 0;
+    font-size: 0.7rem;
+  }
+  .card__age {
+    display: inline;
+  }
+  .card__flag {
+    top: 0.6rem;
+    right: 0.6rem;
+    font-size: 0.68rem;
+  }
+  .card__body {
+    position: relative;
+    padding: 0.5rem 1.6rem 0.6rem 0.8rem;
+  }
+  .card__body::after {
+    content: '→';
+    position: absolute;
+    right: 0.6rem;
+    top: 50%;
+    translate: 0 -50%;
+    color: var(--red);
+    font-weight: 700;
+  }
+  .card__rows {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    gap: 0.3rem 0.4rem;
+  }
+  .card__rows > div {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+  .card__rows dt {
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    line-height: 1.3;
+  }
+  .card__rows dd {
+    font-size: 0.82rem;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+  }
+  .card__foot {
+    display: none;
+  }
+}
+
+/* very narrow phones: let the three times wrap */
+@media (max-width: 369px) {
+  .card__rows {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,76 @@
+---
+// Design B's slideshow: the original site's animated GIF, done properly —
+// a soft crossfade, a counter, and previous / next buttons.
+interface Props {
+  photos: string[];
+  label?: string;
+  interval?: number;
+  eager?: boolean;
+}
+
+const { photos, label = 'Dancers at Havana Club', interval = 3200, eager = false } = Astro.props;
+---
+
+<div class="show" data-show data-photos={JSON.stringify(photos)} data-interval={interval}>
+  <img
+    class="show__img is-on"
+    src={photos[0]}
+    alt={label}
+    width="720"
+    height="480"
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : undefined}
+    decoding="async"
+  />
+  <img class="show__img" alt="" width="720" height="480" decoding="async" />
+  <div class="show__bar">
+    <button type="button" data-prev aria-label="Previous photo">‹</button>
+    <span data-count aria-live="off">1 / {photos.length}</span>
+    <button type="button" data-next aria-label="Next photo">›</button>
+  </div>
+</div>
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLElement>('[data-show]').forEach((show) => {
+    const photos: string[] = JSON.parse(show.dataset.photos ?? '[]');
+    const layers = Array.from(show.querySelectorAll<HTMLImageElement>('.show__img'));
+    const count = show.querySelector<HTMLElement>('[data-count]')!;
+    if (photos.length < 2) return;
+
+    let index = 0;
+    let front = 0;
+    let busy = false;
+    let visible = false;
+    let paused = false;
+
+    const go = async (step: number) => {
+      if (busy) return;
+      busy = true;
+      index = (index + step + photos.length) % photos.length;
+      const incoming = layers[1 - front];
+      incoming.src = photos[index];
+      await incoming.decode().catch(() => {});
+      incoming.alt = layers[front].alt;
+      layers[front].alt = '';
+      layers[front].classList.remove('is-on');
+      incoming.classList.add('is-on');
+      front = 1 - front;
+      count.textContent = `${index + 1} / ${photos.length}`;
+      busy = false;
+    };
+
+    show.querySelector('[data-prev]')!.addEventListener('click', () => go(-1));
+    show.querySelector('[data-next]')!.addEventListener('click', () => go(1));
+    show.addEventListener('pointerenter', () => (paused = true));
+    show.addEventListener('pointerleave', () => (paused = false));
+    show.addEventListener('focusin', () => (paused = true));
+    show.addEventListener('focusout', () => (paused = false));
+    new IntersectionObserver(([entry]) => (visible = entry.isIntersecting), { threshold: 0.3 }).observe(show);
+
+    setInterval(() => {
+      if (visible && !paused && !document.hidden && !reduce.matches) go(1);
+    }, Number(show.dataset.interval) || 3200);
+  });
+</script>

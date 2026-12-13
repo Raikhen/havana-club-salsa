@@ -1,0 +1,65 @@
+---
+// Design C: a wall of photo tiles. Every second or so one tile swaps to a new
+// photo — the original slideshow's "shuffle", spread across the whole wall.
+interface Props {
+  /** All the photos the wall may show (thumbnails). */
+  photos: string[];
+  /** How many tiles to draw. */
+  tiles: number;
+  class?: string;
+  eager?: boolean;
+}
+
+const { photos, tiles, class: className, eager = false } = Astro.props;
+const first = photos.slice(0, tiles);
+---
+
+<div class:list={['mosaic', className]} data-mosaic data-photos={JSON.stringify(photos)} aria-hidden="true">
+  {
+    first.map((src) => (
+      <div class="tile">
+        <img class="is-on" src={src} alt="" width="420" height="280" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+        <img alt="" width="420" height="280" decoding="async" />
+      </div>
+    ))
+  }
+</div>
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLElement>('[data-mosaic]').forEach((wall) => {
+    const photos: string[] = JSON.parse(wall.dataset.photos ?? '[]');
+    const tiles = Array.from(wall.querySelectorAll<HTMLElement>('.tile'));
+    if (photos.length <= tiles.length) return;
+
+    // photos not on the wall yet, in a random order
+    let queue = photos.slice(tiles.length).sort(() => Math.random() - 0.5);
+    let last = -1;
+    let visible = false;
+
+    const swap = async () => {
+      const shown = tiles.filter((t) => t.offsetParent !== null);
+      if (!shown.length) return;
+      let i = Math.floor(Math.random() * shown.length);
+      if (i === last) i = (i + 1) % shown.length;
+      last = i;
+
+      const tile = shown[i];
+      const front = tile.querySelector<HTMLImageElement>('img.is-on')!;
+      const back = tile.querySelector<HTMLImageElement>('img:not(.is-on)')!;
+      const next = queue.shift()!;
+      queue.push(front.getAttribute('src')!);
+
+      back.src = next;
+      await back.decode().catch(() => {});
+      front.classList.remove('is-on');
+      back.classList.add('is-on');
+    };
+
+    new IntersectionObserver(([entry]) => (visible = entry.isIntersecting), { threshold: 0.15 }).observe(wall);
+    setInterval(() => {
+      if (visible && !document.hidden && !reduce.matches) swap();
+    }, 1300);
+  });
+</script>

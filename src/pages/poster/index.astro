@@ -1,0 +1,232 @@
+---
+import Base from '../../layouts/Base.astro';
+import PhotoDeck from '../../components/PhotoDeck.astro';
+import PhotoRibbon from '../../components/PhotoRibbon.astro';
+import InstagramEmbed from '../../components/InstagramEmbed.astro';
+import Directions from '../../components/Directions.astro';
+import Timeline from '../../components/Timeline.astro';
+import {
+  site,
+  nights,
+  week,
+  nye,
+  heroPicks,
+  allFloor,
+  allParty,
+  floorPhoto,
+  floorThumb,
+  partyPhoto,
+} from '../../data/site';
+
+// Hand-picked openers first, then everything else in a fixed pseudo-random order.
+const rest = allFloor
+  .filter((n) => !heroPicks.includes(n))
+  .sort((a, b) => ((a * 7919) % 121) - ((b * 7919) % 121));
+const deck = [...heroPicks, ...rest].map(floorPhoto);
+
+const ribbonTop = [3, 8, 16, 22, 28, 37, 45, 52, 61, 70, 77, 84].map(floorThumb);
+const ribbonBottom = [91, 99, 102, 110, 112, 116, 120, 5, 13, 24, 33, 41].map(floorThumb);
+
+const words = ['Salsa', 'Bachata', 'Merengue', 'Cha cha', ...site.promises, 'Six nights a week'];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'NightClub',
+  name: 'Havana Club Salsa',
+  description: site.tagline,
+  url: site.url,
+  telephone: '+1-617-312-5550',
+  email: site.email,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: '288 Green St',
+    addressLocality: 'Cambridge',
+    addressRegion: 'MA',
+    postalCode: '02139',
+    addressCountry: 'US',
+  },
+};
+
+const P = '/poster';
+---
+
+<Base title="Bachata and Salsa Dancing and Lessons in Boston with Havana Club">
+  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+
+  <section class="hero on-dark">
+    <div class="hero__rays" aria-hidden="true"></div>
+    <div class="wrap hero__grid">
+      <div>
+        <p class="eyebrow rise" style="--i:0">{site.address.area} · Since {site.founded}</p>
+        <h1 class="rise" style="--i:1">Learn &amp; dance <em>salsa &amp; bachata</em></h1>
+        <p class="lede rise" style="--i:2">
+          {site.tagline} Join us six nights a week at Boston's biggest salsa and bachata dance parties.
+        </p>
+        <ul class="promises rise" style="--i:3">
+          {site.promises.map((p) => <li>{p}</li>)}
+        </ul>
+        <div class="cta-row rise" style="--i:4">
+          <a class="btn" href="#nights">Pick your night <span aria-hidden="true">↓</span></a>
+          <a class="btn btn--ink" href="#directions">How to get here</a>
+        </div>
+      </div>
+      <div class="hero__stage rise" style="--i:3">
+        <div class="sun" aria-hidden="true"></div>
+        <span class="twinkle" style="left:2%;top:8%;--s:3rem;--d:0s" aria-hidden="true"></span>
+        <span class="twinkle" style="right:4%;top:2%;--s:1.8rem;--d:.9s;--c:var(--mango)" aria-hidden="true"></span>
+        <span class="twinkle" style="left:10%;bottom:4%;--s:1.6rem;--d:1.6s;--c:var(--mango)" aria-hidden="true"
+        ></span>
+        <span class="twinkle" style="right:-1%;top:46%;--s:2.4rem;--d:.4s" aria-hidden="true"></span>
+        <PhotoDeck photos={deck} eager />
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__track">
+      {[0, 1].map(() => <div class="marquee__group">{words.map((w) => <span>{w}</span>)}</div>)}
+    </div>
+  </div>
+
+  <section class="section" id="nights">
+    <div class="wrap">
+      <div class="section__head">
+        <h2>Pick your night</h2>
+        <p class="lede">
+          A lesson first, then the party. Show up when the doors open — no experience, no partner and no booking
+          needed.
+        </p>
+      </div>
+      <ul class="lineup">
+        {
+          week.map(({ day, short, night }) =>
+            night ? (
+              <li class="night" data-night-day={day} style={`--c:${night.color};--on:${night.on}`}>
+                <a href={`${P}/${night.slug}`}>
+                  <span class="night__stamp">Tonight</span>
+                  <span class="night__day">{short}</span>
+                  <span>
+                    <strong class="night__title">{night.title}</strong>
+                    <span class="night__times">
+                      <span>{night.lessons}</span>
+                      <span>{night.party}</span>
+                    </span>
+                  </span>
+                  <span class="night__meta">
+                    <span class="tag">{night.age}</span>
+                    <span class="tag">{night.prices[0].amount}</span>
+                  </span>
+                  <span class="night__go" aria-hidden="true">→</span>
+                </a>
+              </li>
+            ) : (
+              <li class="night night--dark">
+                <div>
+                  <span class="night__day">{short}</span>
+                  <p>No party — we rest our feet. See you Thursday.</p>
+                </div>
+              </li>
+            ),
+          )
+        }
+      </ul>
+    </div>
+  </section>
+
+  <PhotoRibbon top={ribbonTop} bottom={ribbonBottom} />
+
+  {
+    nye.show && (
+      <section class="nye section on-dark" id="nye">
+        <div class="wrap nye__grid">
+          <div>
+            <p class="countdown" data-countdown={nye.startsAt} />
+            <h2>
+              <small>
+                {nye.edition} annual · {nye.dateLabel}
+              </small>
+              New Year's Eve
+            </h2>
+            <p class="lede">{nye.headline}</p>
+            <p>{nye.blurb}</p>
+          </div>
+          <div>
+            <ul class="tickets">
+              {nye.prices.map((p) => (
+                <li class="ticket">
+                  <b>{p.amount}</b>
+                  <span>{p.label}</span>
+                </li>
+              ))}
+            </ul>
+            <Timeline items={nye.schedule} />
+            <div class="cta-row">
+              <a class="btn" href={`${P}/nye`}>
+                Details and tickets
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section about">
+    <div class="wrap about__grid">
+      <div>
+        <h2 class="h2">A warm, welcoming community</h2>
+        <p class="lede">
+          Havana Club is the place to be every Monday, Tuesday, Thursday, Friday, Saturday, and Sunday night to join
+          a warm, welcoming community of salsa and bachata social dancers.
+        </p>
+        <p>
+          Conveniently located between Harvard and MIT, our parties offer a fun, healthy way to spend an evening —
+          and our community offers an engaging, healthy lifestyle.
+        </p>
+        <p class="policy">{site.policy}</p>
+      </div>
+      <div class="collage">
+        <img src={floorPhoto(69)} alt="A dancer with her arms in the air on a packed dance floor" width="720" height="480" loading="lazy" />
+        <img src={floorPhoto(97)} alt="A couple mid-dip in the middle of the crowd" width="720" height="480" loading="lazy" />
+        <img src={floorPhoto(29)} alt="Friends posing together at Havana Club" width="720" height="480" loading="lazy" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section parties" id="parties">
+    <div class="wrap parties__grid">
+      <div class="parties__stage">
+        <PhotoDeck photos={allParty.map(partyPhoto)} label="A group celebrating at Havana Club" interval={3400} />
+      </div>
+      <div>
+        <h2 class="h2">Have your party with Havana Club!</h2>
+        <ul class="parties__asks">
+          <li>Birthday?</li>
+          <li>Outing w/ co-workers?</li>
+          <li>Bachelorettes?</li>
+        </ul>
+        <p class="lede" style="margin-bottom:1.75rem">Join us!</p>
+        <div class="cta-row">
+          <a class="btn btn--paper" href={`${P}/contact`}>Ask about a party</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section about" id="instagram">
+    <div class="wrap about__grid">
+      <div>
+        <h2 class="h2">Follow us on Instagram</h2>
+        <p class="lede" style="margin-bottom:1.75rem">
+          The latest from Havana Club: tonight's party, special events and schedule changes.
+        </p>
+        <a class="btn" href={site.instagram} target="_blank" rel="noopener">
+          {site.instagramHandle} <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <InstagramEmbed />
+    </div>
+  </section>
+
+  <Directions plain />
+</Base>

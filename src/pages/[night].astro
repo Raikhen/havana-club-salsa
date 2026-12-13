@@ -1,0 +1,106 @@
+---
+import Classic from '../layouts/Classic.astro';
+import Slideshow from '../components/Slideshow.astro';
+import ClassicDirections from '../components/ClassicDirections.astro';
+import { nights, floorPhoto, photosForNight, type Night } from '../data/site';
+
+export function getStaticPaths() {
+  return nights.map((night, index) => ({ params: { night: night.slug }, props: { night, index } }));
+}
+
+interface Props {
+  night: Night;
+  index: number;
+}
+
+const { night, index } = Astro.props;
+const photos = photosForNight(index).map(floorPhoto);
+const mixLabel = 'Music mix: ' + night.music.map((m) => `${m.pct}% ${m.style}`).join(', ');
+---
+
+<Classic title={night.seoTitle} description={night.blurb}>
+  <section class="block">
+    <div class="page">
+      <div>
+        <p class="kicker">Every week · Doors {night.doors} · {night.age}</p>
+        <h1>{night.title}</h1>
+        <p class="shout">{night.kicker}</p>
+        <p>{night.blurb}</p>
+
+        <h2>Event details</h2>
+        <ol class="rows">
+          {
+            night.schedule.map((s) => (
+              <li>
+                <span class="t">{s.time}</span>
+                <span>
+                  {s.what}
+                  {s.note && <small>{s.note}</small>}
+                </span>
+              </li>
+            ))
+          }
+        </ol>
+
+        <h2>Admission</h2>
+        <ul class="prices">
+          {
+            night.prices.map((p) => (
+              <li>
+                <b>{p.amount}</b>
+                {p.label}
+              </li>
+            ))
+          }
+        </ul>
+        {night.priceNote && <p style="margin-top:.75rem">{night.priceNote}</p>}
+      </div>
+
+      <div class="side">
+        <Slideshow photos={photos} eager />
+        <div>
+          <h2 style="margin-top:0">Good to know</h2>
+          <dl class="rows">
+            <div>
+              <dt>Ages</dt>
+              <dd>{night.age}</dd>
+            </div>
+            <div>
+              <dt>Bar</dt>
+              <dd>{night.bar}</dd>
+            </div>
+            <div>
+              <dt>Dress code</dt>
+              <dd>{night.dress}</dd>
+            </div>
+            <div>
+              <dt>Conduct</dt>
+              <dd>Parties have a zero tolerance policy toward bad behavior.</dd>
+            </div>
+          </dl>
+          <ul class="ticks" style="margin-top:1rem">
+            {night.notes.map((n) => <li>{n}</li>)}
+          </ul>
+        </div>
+        <div>
+          <h2 style="margin-top:0">Music format</h2>
+          <div class="mix__bar" role="img" aria-label={mixLabel}>
+            {night.music.map((m) => <span style={`flex:${m.pct} 0 0`} />)}
+          </div>
+          <ul class="mix__legend" aria-hidden="true">
+            {
+              night.music.map((m) => (
+                <li>
+                  <i />
+                  {m.pct}% {m.style}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <ClassicDirections />
+</Classic>

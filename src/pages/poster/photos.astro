@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import { allFloor, allParty, floorPhoto, floorThumb, partyPhoto, partyThumb } from '../../data/site';
+
+const photos = [
+  ...allFloor.map((n) => ({ full: floorPhoto(n), thumb: floorThumb(n), alt: `Dancers at Havana Club, photo ${n}` })),
+  ...allParty.map((n) => ({ full: partyPhoto(n), thumb: partyThumb(n), alt: `A party at Havana Club, photo ${n}` })),
+];
+---
+
+<Base title="Photos from the dance floor — Havana Club" description="Photos from Havana Club's salsa and bachata parties.">
+  <div class="wrap">
+    <header class="pagehead">
+      <p class="eyebrow">{photos.length} photos</p>
+      <h1>From the dance floor</h1>
+    </header>
+    <div class="wall">
+      {
+        photos.map((p, i) => (
+          <a href={p.full}>
+            <img src={p.thumb} alt={p.alt} width="420" height="280" loading={i < 8 ? 'eager' : 'lazy'} decoding="async" />
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</Base>

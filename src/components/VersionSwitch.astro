@@ -1,0 +1,98 @@
+---
+// Review aid: a small pill for flipping between the three designs.
+// Delete this component (and its three uses in src/layouts) once a design is chosen.
+import { nights, nye } from '../data/site';
+
+interface Props {
+  current: 'classic' | 'poster' | 'afterdark';
+}
+
+const { current } = Astro.props;
+
+const versions = [
+  { id: 'classic', base: '', name: 'Classic' },
+  { id: 'poster', base: '/poster', name: 'Poster' },
+  { id: 'afterdark', base: '/after-dark', name: 'After dark' },
+] as const;
+
+// Keep the visitor on the same page when it exists in every design.
+const path = Astro.url.pathname.replace(/\/$/, '');
+const rest = path.replace(/^\/(poster|after-dark)(?=\/|$)/, '').replace(/^\//, '');
+const shared = [...nights.map((n) => n.slug), ...(nye.show ? ['nye'] : []), 'contact'];
+const tail = shared.includes(rest) ? `/${rest}` : '';
+---
+
+<nav class="vs" aria-label="Design versions">
+  <span class="vs__label">Design</span>
+  {
+    versions.map((v) => (
+      <a href={`${v.base}${tail}` || '/'} aria-current={v.id === current ? 'page' : undefined} title={v.name}>
+        {v.name}
+      </a>
+    ))
+  }
+</nav>
+
+<style>
+  .vs {
+    position: fixed;
+    z-index: 1000;
+    left: 50%;
+    bottom: 0.75rem;
+    translate: -50% 0;
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    padding: 0.3rem;
+    border-radius: 999px;
+    background: #17110f;
+    color: #fff;
+    font: 600 13px/1 ui-sans-serif, system-ui, sans-serif;
+    box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
+    white-space: nowrap;
+  }
+
+  .vs__label {
+    padding: 0 0.5rem 0 0.7rem;
+    opacity: 0.6;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 11px;
+  }
+
+  .vs a {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 999px;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .vs a:hover {
+    background: rgb(255 255 255 / 0.14);
+  }
+
+  .vs a[aria-current='page'] {
+    background: #fff;
+    color: #17110f;
+  }
+
+  .vs a:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 520px) {
+    .vs__label {
+      display: none;
+    }
+  }
+
+  @media print {
+    .vs {
+      display: none;
+    }
+  }
+</style>

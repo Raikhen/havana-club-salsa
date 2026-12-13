@@ -1,0 +1,82 @@
+---
+import AfterDark from '../../layouts/AfterDark.astro';
+import Mosaic from '../../components/Mosaic.astro';
+import Visit from '../../components/Visit.astro';
+import { site, nye, floorThumb } from '../../data/site';
+
+const photos = [22, 71, 21, 70, 74, 28, 32, 40, 96, 113, 44, 107].map(floorThumb);
+---
+
+<AfterDark title={`Havana Club's ${nye.edition} Annual ${nye.title}`} description={nye.blurb}>
+  <Mosaic photos={photos} tiles={6} class="strip" eager />
+
+  <section class="section acid on-acid">
+    <div class="wrap acid__grid">
+      <div>
+        <p class="countdown" data-countdown={nye.startsAt}></p>
+        <p class="eyebrow" style="margin-top:1rem">Havana Club's {nye.edition} annual · {nye.dateLabel}</p>
+        <h1 class="h">New Year's Eve</h1>
+        <p class="lede">{nye.headline}</p>
+        <p style="margin-top:1rem">
+          {nye.crowd} — {nye.dateLabel}, for our {nye.edition} annual New Year's Eve Party! {nye.blurb}
+        </p>
+      </div>
+      <div>
+        <ul class="acid__facts">
+          {
+            nye.prices.map((p) => (
+              <li>
+                <b>{p.amount}</b>
+                <span>{p.label}</span>
+              </li>
+            ))
+          }
+          {
+            nye.schedule.map((s) => (
+              <li>
+                <b>{s.time}</b>
+                <span>{s.what}</span>
+              </li>
+            ))
+          }
+          <li>
+            <span>Reserve by text</span>
+            <a class="link" href={site.smsHref}>{site.phone}</a>
+          </li>
+          <li>
+            <span>Reserve by e‑mail</span>
+            <a class="link" href={`mailto:${site.email}`}>{site.email}</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap details">
+      <div>
+        <h2>Good to know</h2>
+        <dl class="rows">
+          <div>
+            <dt>Ages</dt>
+            <dd>{nye.age}</dd>
+          </div>
+          <div>
+            <dt>Included</dt>
+            <dd>{nye.includes}</dd>
+          </div>
+          <div>
+            <dt>Dress code</dt>
+            <dd>{nye.dress}</dd>
+          </div>
+        </dl>
+      </div>
+      <div>
+        <h2>Who it's for</h2>
+        <p class="lede">{nye.welcome}</p>
+      </div>
+    </div>
+  </section>
+
+  <Visit />
+</AfterDark>

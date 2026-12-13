@@ -1,0 +1,279 @@
+---
+import '@fontsource/abril-fatface';
+import '@fontsource-variable/rubik';
+import '../styles/classic.css';
+import Tonight from '../components/Tonight.astro';
+import VersionSwitch from '../components/VersionSwitch.astro';
+import { site, nights, nye, floorPhoto } from '../data/site';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const B = '';
+const {
+  title,
+  description = `${site.tagline} Salsa and bachata lessons and dance parties six nights a week at ${site.address.full}.`,
+} = Astro.props;
+
+const path = Astro.url.pathname.replace(/\/$/, '');
+const year = new Date().getFullYear();
+const here = (href: string) => (href.replace(/\/$/, '') === path ? 'page' : undefined);
+
+// The days in the order of the week, as on the current site.
+const days = [1, 2, 4, 5, 6, 0]
+  .map((d) => nights.find((n) => n.day === d)!)
+  .map((n) => ({ href: `${B}/${n.slug}`, label: `${n.dayName}s`, short: n.dayName.slice(0, 3), style: n.style }));
+const onNight = days.some((d) => d.href === path);
+const home = { href: `${B}/`, label: 'Home' };
+const more = [
+  ...(nye.show ? [{ href: `${B}/nye`, label: "New Year's" }] : []),
+  { href: `${B}/directions`, label: 'Directions' },
+  { href: `${B}/contact`, label: 'Contact' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <script is:inline>
+      // Review aid: three navigation styles, picked with ?nav=1|2|3 or the "Menu" pill.
+      // Once one is chosen, keep only the classList line (see README).
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        var q = new URLSearchParams(location.search);
+        var n = q.get('nav');
+        try {
+          if (!/^[123]$/.test(n || '')) n = sessionStorage.getItem('hc-nav');
+        } catch (e) {}
+        d.dataset.nav = /^[123]$/.test(n || '') ? n : '2';
+        if (q.has('bare')) d.classList.add('bare');
+        if (q.get('nav')) {
+          // keep the chosen style while clicking around inside a comparison frame
+          document.addEventListener(
+            'click',
+            function (e) {
+              var a = e.target.closest && e.target.closest('a[href^="/"]');
+              if (!a || a.target) return;
+              var u = new URL(a.href);
+              u.searchParams.set('nav', d.dataset.nav);
+              if (q.has('bare')) u.searchParams.set('bare', '1');
+              a.href = u.toString();
+            },
+            true,
+          );
+        }
+      })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(path || '/', site.url).href} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <meta name="theme-color" content="#f29a3c" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(floorPhoto(127), site.url).href} />
+  </head>
+  <body>
+    <a class="sr-only" href="#main">Skip to content</a>
+
+    <div class="sheet">
+      <div class="notice on-dark">
+        <p class="notice__tonight">
+          <span class="notice__dot" data-tonight-dot aria-hidden="true" />
+          <span data-tonight="short">Open six nights a week.</span>
+        </p>
+        {site.announcement && <p class="notice__extra">{site.announcement}</p>}
+        {
+          nye.show && (
+            <a class="notice__nye" href={`${B}/nye`}>
+              {nye.edition} annual New Year's Eve party <span aria-hidden="true">→</span>
+            </a>
+          )
+        }
+      </div>
+
+      <div class="head on-dark">
+        <header class="masthead">
+          <a class="brand" href={home.href} aria-label="Havana Club — home">
+            <img src="/mambo-lady.webp" alt="" width="437" height="640" />
+            <span>
+              <span class="masthead__name">Havana Club</span>
+              <span class="masthead__tag">{site.tagline}</span>
+            </span>
+          </a>
+
+          <!-- styles 2 and 3, wide screens: links in the masthead -->
+          <nav class="navline" aria-label="Main">
+            <a href={home.href} aria-current={here(home.href)}>{home.label}</a>
+            <div class="drop" data-drop>
+              <button class="drop__btn" type="button" aria-expanded="false" data-current={onNight ? '' : undefined}>
+                Nights
+              </button>
+              <ul class="drop__panel">
+                {
+                  days.map((d) => (
+                    <li>
+                      <a href={d.href} aria-current={here(d.href)}>
+                        <b>{d.label}</b>
+                        <small>{d.style}</small>
+                      </a>
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
+            <span class="navline__days">
+              {
+                days.map((d) => (
+                  <a href={d.href} aria-current={here(d.href)} aria-label={d.label}>
+                    {d.short}
+                  </a>
+                ))
+              }
+            </span>
+            {more.map((l) => <a href={l.href} aria-current={here(l.href)}>{l.label}</a>)}
+          </nav>
+
+          <button class="menubtn" type="button" aria-expanded="false" aria-controls="menu" data-menu-btn>
+            <span class="sr-only">Menu</span>
+            <span class="menubtn__bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          </button>
+        </header>
+
+        <!-- style 1: a strip of tabs under the masthead -->
+        <nav class="tabs" aria-label="Main">
+          <ul>
+            <li><a href={home.href} aria-current={here(home.href)}>{home.label}</a></li>
+            {
+              days.map((d) => (
+                <li>
+                  <a href={d.href} aria-current={here(d.href)} aria-label={d.label}>
+                    <span class="full">{d.label}</span>
+                    <span class="short">{d.short}</span>
+                  </a>
+                </li>
+              ))
+            }
+            {
+              more.map((l) => (
+                <li>
+                  <a href={l.href} aria-current={here(l.href)}>
+                    {l.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+
+        <!-- styles 2 and 3, narrow screens: everything behind the menu button -->
+        <nav class="menu" id="menu" aria-label="Menu" data-menu>
+          <ul class="menu__nights">
+            {
+              days.map((d) => (
+                <li>
+                  <a href={d.href} aria-current={here(d.href)}>
+                    <b>{d.label}</b>
+                    <small>{d.style}</small>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <ul class="menu__more">
+            {
+              [home, ...more].map((l) => (
+                <li>
+                  <a href={l.href} aria-current={here(l.href)}>
+                    {l.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </div>
+
+      <main id="main">
+        <slot />
+      </main>
+    </div>
+
+    <footer class="foot">
+      <p class="foot__where"><b>Havana Club</b> · {site.address.full}</p>
+      <ul>
+        <li><a href={`${B}/directions`}>Directions</a></li>
+        <li><a href={`${B}/contact`}>Contact</a></li>
+        <li><a href={site.instagram} target="_blank" rel="noopener">Instagram</a></li>
+      </ul>
+      <p class="legal">© Havana Club Salsa {site.founded}–{year}</p>
+    </footer>
+
+    <!-- Review aid: delete with the navigation styles that are not chosen. -->
+    <div class="navpick" role="group" aria-label="Menu style" data-navpick>
+      <span class="navpick__label">Menu</span>
+      <button type="button" data-v="1">1 · Tabs</button>
+      <button type="button" data-v="2">2 · Dropdown</button>
+      <button type="button" data-v="3">3 · Sticky</button>
+    </div>
+
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        var btn = document.querySelector('[data-menu-btn]');
+        var menu = document.querySelector('[data-menu]');
+        var drop = document.querySelector('[data-drop]');
+        function setMenu(open) {
+          menu.classList.toggle('is-open', open);
+          btn.setAttribute('aria-expanded', String(open));
+        }
+        function setDrop(open) {
+          drop.classList.toggle('is-open', open);
+          drop.querySelector('button').setAttribute('aria-expanded', String(open));
+        }
+        btn.addEventListener('click', function () {
+          setMenu(!menu.classList.contains('is-open'));
+        });
+        drop.querySelector('button').addEventListener('click', function () {
+          setDrop(!drop.classList.contains('is-open'));
+        });
+        document.addEventListener('click', function (e) {
+          if (!drop.contains(e.target)) setDrop(false);
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            setMenu(false);
+            setDrop(false);
+          }
+        });
+
+        // review aid: the "Menu" pill
+        var pick = document.querySelector('[data-navpick]');
+        function mark() {
+          pick.querySelectorAll('button').forEach(function (b) {
+            b.setAttribute('aria-pressed', String(b.dataset.v === d.dataset.nav));
+          });
+        }
+        pick.addEventListener('click', function (e) {
+          var b = e.target.closest('button');
+          if (!b) return;
+          d.dataset.nav = b.dataset.v;
+          try {
+            sessionStorage.setItem('hc-nav', b.dataset.v);
+          } catch (err) {}
+          setMenu(false);
+          mark();
+        });
+        mark();
+      })();
+    </script>
+
+    <Tonight base={B} />
+    <VersionSwitch current="classic" />
+  </body>
+</html>

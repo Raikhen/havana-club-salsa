@@ -1,0 +1,108 @@
+---
+// Design B home page. Section order follows the current havanaclubsalsa.com exactly:
+// slideshow + "Learn & Dance" box, the six nights, about, directions, private parties.
+import Classic from '../layouts/Classic.astro';
+import Slideshow from '../components/Slideshow.astro';
+import ClassicDirections from '../components/ClassicDirections.astro';
+import InstagramEmbed from '../components/InstagramEmbed.astro';
+import { site, originalOrder, heroPicks, allFloor, floorPhoto, partyPhoto } from '../data/site';
+
+const B = '';
+const rest = allFloor.filter((n) => !heroPicks.includes(n));
+const photos = [...heroPicks, ...rest].map(floorPhoto);
+---
+
+<Classic title="Bachata and Salsa Dancing and Lessons in Boston with Havana Club">
+  <section class="opening">
+    <Slideshow photos={photos} eager />
+    <div class="opening__box">
+      <h1>Learn &amp; Dance <span>Salsa &amp; Bachata</span></h1>
+      <ul class="ticks">
+        {site.promises.map((p) => <li>{p}</li>)}
+      </ul>
+      <p>
+        Join us every Monday, Tuesday, Thursday, Friday, Saturday, and Sunday night at Boston's biggest salsa and
+        bachata dance parties!
+      </p>
+    </div>
+  </section>
+
+  <section class="block" id="nights">
+    <h2 class="sr-only">The week at Havana Club</h2>
+    <div class="nights">
+      {
+        originalOrder.map((n) => (
+          <a class="card" href={`${B}/${n.slug}`} data-night-day={n.day}>
+            <span class="card__flag">Tonight</span>
+            <div class="card__head">
+              <h3 class="card__title">{n.dayName}s</h3>
+              <p class="card__style">
+                {n.style}
+                <span class="card__age"> · {n.age}</span>
+              </p>
+            </div>
+            <div class="card__body">
+              <dl class="card__rows">
+                <div>
+                  <dt>Doors</dt>
+                  <dd>{n.schedule[0].time}</dd>
+                </div>
+                <div>
+                  <dt>Lessons</dt>
+                  <dd>{n.schedule[1].time}</dd>
+                </div>
+                <div>
+                  <dt>{n.after}</dt>
+                  <dd>{n.schedule[2].time}</dd>
+                </div>
+              </dl>
+              <div class="card__foot">
+                <span class="age">{n.age}</span>
+                <span class="card__more">More info →</span>
+              </div>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="block">
+    <p class="lede">
+      Havana Club is the place to be every Monday, Tuesday, Thursday, Friday, Saturday, and Sunday night to join a
+      warm, welcoming community of salsa and bachata social dancers. Conveniently located between Harvard and MIT,
+      our parties offer a fun, healthy way to spend an evening — and our community offers an engaging, healthy
+      lifestyle.
+    </p>
+    <p class="note">{site.policy}</p>
+  </section>
+
+  <ClassicDirections />
+
+  <section class="block insta" id="instagram">
+    <div>
+      <h2 class="block__title">Follow us on Instagram</h2>
+      <p class="lede">The latest from Havana Club: tonight's party, special events and schedule changes.</p>
+      <a class="btn" href={site.instagram} target="_blank" rel="noopener">
+        {site.instagramHandle} <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+    <InstagramEmbed />
+  </section>
+
+  <section class="party on-dark" id="parties">
+    <div class="party__text">
+      <p class="party__kicker">Bring your group</p>
+      <h2>Celebrate with Havana Club</h2>
+      <p class="lede">A birthday, a bachelorette party, an outing with co-workers? Bring everyone and join us!</p>
+      <a class="btn btn--yellow" href={`${B}/contact`}>
+        Plan your party <span aria-hidden="true">→</span>
+      </a>
+    </div>
+    <div class="party__photos">
+      <img src={partyPhoto(5)} alt="A birthday at Havana Club, with balloons" width="1200" height="800" loading="lazy" />
+      <img src={partyPhoto(14)} alt="A big group of friends on the dance floor" width="1200" height="800" loading="lazy" />
+      <img src={partyPhoto(1)} alt="A group of friends at Havana Club" width="1200" height="800" loading="lazy" />
+    </div>
+  </section>
+</Classic>

@@ -1,0 +1,111 @@
+---
+// Shared by all three designs: works out "is there a party tonight?" in the
+// visitor's browser from the weekly schedule, using Boston time.
+//
+// Hooks (add these attributes anywhere in a page):
+//   data-tonight            sentence: "Yes, we are open tonight, Friday, December 11: …"
+//   data-tonight="short"    the same without the date: "Open tonight: …"
+//   data-tonight-dot        gets data-state="closed" on a dark night
+//   data-night-day="5"      gets class "is-tonight" when 5 (Friday) is today
+//   data-tonight-card       gets data-state="open|closed"; children with
+//                           data-f="label|title|doors|lessons|party|age|price|date" are filled in,
+//                           and any <a data-f-link> inside is pointed at the night's page
+//   data-countdown="ISO"    "20 nights to go"
+import { nights } from '../data/site';
+
+interface Props {
+  /** URL prefix of the design the page belongs to: '' | '/poster' | '/after-dark' */
+  base?: string;
+}
+
+const { base = '' } = Astro.props;
+
+const tonightData = Object.fromEntries(
+  nights.map((n) => [
+    n.day,
+    {
+      title: n.title,
+      href: `${base}/${n.slug}`,
+      doors: n.doors,
+      dayName: n.dayName,
+      lessons: n.lessons,
+      party: n.party,
+      age: n.age,
+      price: n.prices[0].amount,
+    },
+  ]),
+);
+---
+
+<script is:inline define:vars={{ tonightData }}>
+  (function () {
+    var tz = { timeZone: 'America/New_York' };
+    // a party that runs past midnight still counts as "tonight" until 4am
+    var now = new Date(new Date().toLocaleString('en-US', tz));
+    if (now.getHours() < 4) now.setDate(now.getDate() - 1);
+    var day = now.getDay();
+    var label = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    var night = tonightData[day];
+    var next = null;
+    for (var i = 1; i <= 7 && !next; i++) next = tonightData[(day + i) % 7];
+
+    document.querySelectorAll('[data-tonight]').forEach(function (el) {
+      el.textContent = '';
+      var a = document.createElement('a');
+      var short = el.dataset.tonight === 'short';
+      if (night) {
+        el.append(short ? 'Open tonight: ' : 'Yes, we are open tonight, ' + label + ': ');
+        a.href = night.href;
+        a.textContent = night.title + ' — doors ' + night.doors;
+      } else {
+        el.append(short ? 'No party tonight. Next up: ' : 'No party tonight (' + label + '). Next up: ');
+        a.href = next.href;
+        a.textContent = next.title;
+      }
+      el.append(a);
+    });
+    if (!night) {
+      document.querySelectorAll('[data-tonight-dot]').forEach(function (d) {
+        d.dataset.state = 'closed';
+      });
+    }
+
+    document.querySelectorAll('[data-night-day="' + day + '"]').forEach(function (row) {
+      row.classList.add('is-tonight');
+    });
+
+    document.querySelectorAll('[data-tonight-card]').forEach(function (card) {
+      var n = night || next;
+      var values = {
+        label: night ? 'Tonight' : 'Next up · ' + next.dayName,
+        date: label,
+        title: n.title,
+        doors: 'Doors ' + n.doors,
+        lessons: n.lessons,
+        party: n.party,
+        age: n.age,
+        price: n.price,
+      };
+      card.dataset.state = night ? 'open' : 'closed';
+      card.querySelectorAll('[data-f]').forEach(function (f) {
+        if (values[f.dataset.f]) f.textContent = values[f.dataset.f];
+      });
+      card.querySelectorAll('[data-f-link]').forEach(function (a) {
+        a.href = n.href;
+      });
+      if (card.matches('[data-f-link]')) card.href = n.href;
+    });
+
+    document.querySelectorAll('[data-countdown]').forEach(function (c) {
+      // whole calendar days between today and the party, both in Boston time
+      var party = new Date(new Date(c.dataset.countdown).toLocaleString('en-US', tz));
+      var today = new Date(new Date().toLocaleString('en-US', tz));
+      party.setHours(0, 0, 0, 0);
+      today.setHours(0, 0, 0, 0);
+      var days = Math.round((party - today) / 864e5);
+      if (days > 1) c.textContent = days + ' nights to go';
+      else if (days === 1) c.textContent = 'Tomorrow night!';
+      else if (days === 0) c.textContent = 'Tonight!';
+    });
+  })();
+</script>

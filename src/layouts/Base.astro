@@ -1,0 +1,138 @@
+---
+import '@fontsource/shrikhand';
+import '@fontsource/anton';
+import '@fontsource-variable/figtree';
+import '../styles/global.css';
+import Tonight from '../components/Tonight.astro';
+import VersionSwitch from '../components/VersionSwitch.astro';
+import { site, nights, nye, floorPhoto } from '../data/site';
+
+interface Props {
+  title: string;
+  description?: string;
+  image?: string;
+}
+
+const {
+  title,
+  description = `${site.tagline} Salsa and bachata lessons and dance parties six nights a week at ${site.address.full}. Beginners very welcome, no partner required.`,
+  image = floorPhoto(113),
+} = Astro.props;
+
+const P = '/poster';
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const canonical = new URL(path, site.url).href;
+const year = new Date().getFullYear();
+
+// Every header link jumps to a section of the home page. The pages that have no
+// section there (photos, contact) are linked from the footer.
+const links = [
+  { href: `${P}/#nights`, label: 'Nights' },
+  ...(nye.show ? [{ href: `${P}/#nye`, label: "New Year's" }] : []),
+  { href: `${P}/#parties`, label: 'Private parties' },
+  { href: `${P}/#directions`, label: 'Directions' },
+];
+
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <meta name="theme-color" content="#d93a26" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(image, site.url).href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="sr-only" href="#main">Skip to content</a>
+
+    <div class="tonight on-dark">
+      <div class="wrap">
+        <p class="tonight__status">
+          <span class="tonight__dot" data-tonight-dot aria-hidden="true"></span>
+          <span data-tonight>Open six nights a week.</span>
+        </p>
+        {site.announcement && <p>{site.announcement}</p>}
+      </div>
+    </div>
+
+    <header class="nav">
+      <div class="wrap">
+        <a class="brand" href={`${P}/`} aria-label="Havana Club — home">
+          <img src="/mambo-lady.webp" alt="" width="437" height="640" />
+          <span class="brand__name">Havana Club</span>
+        </a>
+        <nav class="nav__links" aria-label="Main">
+          {
+            links.map((l) => (
+              <a href={l.href} aria-current={l.href === path ? 'page' : undefined}>
+                {l.label}
+              </a>
+            ))
+          }
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="footer on-dark">
+      <div class="wrap">
+        <div class="footer__top">
+          <div class="footer__brand">
+            <img src="/mambo-lady.webp" alt="" width="437" height="640" loading="lazy" />
+            <p class="lede">{site.tagline}</p>
+          </div>
+          <div>
+            <h2>The week</h2>
+            <ul>
+              {
+                nights.map((n) => (
+                  <li>
+                    <a href={`${P}/${n.slug}`}>{n.title}</a>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <div>
+            <h2>Find us</h2>
+            <ul>
+              <li><a href={`${P}/directions`}>{site.address.full}</a></li>
+              <li><a href={`${P}/contact`}>Contact</a></li>
+              {nye.show && <li><a href={`${P}/nye`}>New Year's Eve</a></li>}
+              <li><a href={`${P}/photos`}>Photos</a></li>
+              <li>
+                <a href={site.instagram} target="_blank" rel="noopener">
+                  Instagram {site.instagramHandle}
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <p class="footer__wordmark" aria-hidden="true">Havana Club</p>
+        <div class="footer__legal">
+          <p>© Havana Club Salsa {site.founded}–{year}</p>
+          <p>{site.policy}</p>
+        </div>
+      </div>
+    </footer>
+
+    <Tonight base={P} />
+    <VersionSwitch current="poster" />
+  </body>
+</html>

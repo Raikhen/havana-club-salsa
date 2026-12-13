@@ -1,0 +1,101 @@
+---
+import '@fontsource-variable/unbounded';
+import '@fontsource-variable/instrument-sans';
+import '../styles/afterdark.css';
+import Tonight from '../components/Tonight.astro';
+import VersionSwitch from '../components/VersionSwitch.astro';
+import { site, nights, nye, floorPhoto } from '../data/site';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const C = '/after-dark';
+const {
+  title,
+  description = `${site.tagline} Salsa and bachata lessons and dance parties six nights a week at ${site.address.full}.`,
+} = Astro.props;
+
+const path = Astro.url.pathname.replace(/\/$/, '');
+const year = new Date().getFullYear();
+// Every header link jumps to a section of the home page.
+const links = [
+  { href: `${C}/#week`, label: 'The week' },
+  ...(nye.show ? [{ href: `${C}/#nye`, label: "New Year's" }] : []),
+  { href: `${C}/#parties`, label: 'Parties' },
+  { href: `${C}/#visit`, label: 'Visit' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <meta name="theme-color" content="#1c0f1a" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(floorPhoto(113), site.url).href} />
+  </head>
+  <body>
+    <a class="sr-only" href="#main">Skip to content</a>
+
+    <header class="bar">
+      <div class="wrap">
+        <a class="brand" href={`${C}/`} aria-label="Havana Club — home">
+          <img src="/mambo-lady.webp" alt="" width="437" height="640" />
+          <span>Havana Club</span>
+        </a>
+        <nav aria-label="Main">
+          {
+            links.map((l) => (
+              <a href={l.href} aria-current={l.href === path ? 'page' : undefined}>
+                {l.label}
+              </a>
+            ))
+          }
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="footer">
+      <div class="wrap">
+        <div class="footer__grid">
+          <div>
+            <p class="h footer__word">Havana Club</p>
+            <p class="muted">{site.tagline}</p>
+          </div>
+          <ul>
+            {
+              nights.map((n) => (
+                <li>
+                  <a href={`${C}/${n.slug}`}>{n.dayName}s</a>
+                </li>
+              ))
+            }
+            {nye.show && <li><a href={`${C}/nye`}>New Year's</a></li>}
+            <li><a href={`${C}/contact`}>Directions &amp; contact</a></li>
+            <li>
+              <a href={site.instagram} target="_blank" rel="noopener">Instagram</a>
+            </li>
+          </ul>
+        </div>
+        <p class="footer__legal">
+          © Havana Club Salsa {site.founded}–{year} · {site.policy}
+        </p>
+      </div>
+    </footer>
+
+    <Tonight base={C} />
+    <VersionSwitch current="afterdark" />
+  </body>
+</html>

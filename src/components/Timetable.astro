@@ -1,0 +1,67 @@
+---
+// Design C: the week drawn as a timetable, 7pm to 2am.
+// Blue = lessons, pink = dancing. Each row links to that night's page.
+import type { Night } from '../data/site';
+
+interface Props {
+  rows: { day: number; short: string; night?: Night }[];
+  base: string;
+  /** On a night's own page the row is not a link. */
+  linked?: boolean;
+}
+
+const { rows, base, linked = true } = Astro.props;
+const ticks = ['7pm', '8', '9', '10', '11', '12am', '1', '2am'];
+---
+
+<div class="tt">
+  <div class="tt__legend" aria-hidden="true">
+    <span><i></i>Lessons</span>
+    <span><i></i>Dancing</span>
+  </div>
+  <div class="tt__axis" aria-hidden="true">
+    {ticks.map((t, i) => <span style={`--at:${i}`}>{t}</span>)}
+  </div>
+  {
+    rows.map(({ day, short, night }) => {
+      if (!night) {
+        return (
+          <div class="tt__row tt__row--dark">
+            <span class="tt__who">
+              <b class="tt__day">{short}</b>
+              <span class="tt__title">No party</span>
+            </span>
+            <span class="tt__track">We rest our feet. See you Thursday.</span>
+          </div>
+        );
+      }
+      const Row = linked ? 'a' : 'div';
+      return (
+        <Row class="tt__row" href={linked ? `${base}/${night.slug}` : undefined} data-night-day={day}>
+          <span class="tt__who">
+            <b class="tt__day">{short}</b>
+            <span class="tt__title">
+              {night.title}
+              <span class="tt__flag">Tonight</span>
+            </span>
+            <span class="tt__meta">
+              {night.age} · {night.prices[0].amount} · doors {night.doors}
+            </span>
+          </span>
+          <span class="tt__times">
+            {night.lessons}
+            <br />
+            {night.party}
+          </span>
+          <span class="tt__track" aria-hidden="true">
+            {night.blocks.map((b) => (
+              <span class={`tt__block tt__block--${b.kind}`} style={`--s:${b.start};--e:${b.end}`}>
+                {b.kind === 'lessons' ? 'Lessons' : 'Dancing'}
+              </span>
+            ))}
+          </span>
+        </Row>
+      );
+    })
+  }
+</div>

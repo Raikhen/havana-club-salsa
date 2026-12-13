@@ -1,0 +1,140 @@
+---
+import Base from '../../layouts/Base.astro';
+import PhotoDeck from '../../components/PhotoDeck.astro';
+import Directions from '../../components/Directions.astro';
+import Timeline from '../../components/Timeline.astro';
+import { site, nights, floorPhoto, photosForNight, type Night } from '../../data/site';
+
+export function getStaticPaths() {
+  return nights.map((night, index) => ({ params: { night: night.slug }, props: { night, index } }));
+}
+
+interface Props {
+  night: Night;
+  index: number;
+}
+
+const { night, index } = Astro.props;
+const photos = photosForNight(index).map(floorPhoto);
+const others = nights.filter((n) => n.slug !== night.slug);
+const mixLabel = 'Music mix: ' + night.music.map((m) => `${m.pct}% ${m.style}`).join(', ');
+
+const P = '/poster';
+---
+
+<Base title={night.seoTitle} description={night.blurb} image={photos[0]}>
+  <section class="nighthero" style={`--c:${night.color};--on:${night.on}`}>
+    <div class="hero__rays" aria-hidden="true"></div>
+    <div class="wrap hero__grid">
+      <div class="nighthero__copy">
+        <p class="eyebrow rise" style="--i:0">Every {night.dayName} · Doors {night.doors} · {night.age}</p>
+        <p class="nighthero__day rise" style="--i:1" aria-hidden="true">{night.dayName}s</p>
+        <h1 class="rise" style="--i:2">{night.title}</h1>
+        <p class="lede rise" style="--i:3">{night.kicker}</p>
+        <div class="cta-row rise" style="--i:4">
+          <a class="btn btn--paper" href="#directions">How to get here</a>
+          <a class="textlink" href={`${P}/#nights`}>See the whole week</a>
+        </div>
+      </div>
+      <div class="hero__stage rise" style="--i:3">
+        <div class="sun" aria-hidden="true"></div>
+        <PhotoDeck photos={photos} eager />
+      </div>
+    </div>
+  </section>
+
+  <section class="section details">
+    <div class="wrap details__grid">
+      <div>
+        <div class="details__block">
+          <p class="lede">{night.blurb}</p>
+        </div>
+        <div class="details__block">
+          <h2>The evening</h2>
+          <Timeline items={night.schedule} />
+        </div>
+        <div class="details__block">
+          <h2>The music</h2>
+          <div class="mix" role="img" aria-label={mixLabel}>
+            <div class="mix__bar">
+              {night.music.map((m) => <span class="mix__seg" style={`flex:${m.pct} 0 0`} />)}
+            </div>
+          </div>
+          <ul class="mix__legend" aria-hidden="true">
+            {
+              night.music.map((m) => (
+                <li>
+                  <i />
+                  {m.pct}% {m.style}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+
+      <div>
+        <div class="details__block">
+          <h2>Admission</h2>
+          <ul class="prices">
+            {
+              night.prices.map((p) => (
+                <li>
+                  <b>{p.amount}</b>
+                  <span>{p.label}</span>
+                </li>
+              ))
+            }
+          </ul>
+          {night.priceNote && <p>{night.priceNote}</p>}
+        </div>
+        <div class="details__block">
+          <h2>Good to know</h2>
+          <dl class="facts">
+            <div>
+              <dt>Ages</dt>
+              <dd>{night.age}</dd>
+            </div>
+            <div>
+              <dt>Bar</dt>
+              <dd>{night.bar}</dd>
+            </div>
+            <div>
+              <dt>Dress code</dt>
+              <dd>{night.dress}</dd>
+            </div>
+            <div>
+              <dt>Conduct</dt>
+              <dd>Parties have a zero tolerance policy toward bad behavior.</dd>
+            </div>
+          </dl>
+        </div>
+        <div class="details__block">
+          <ul class="checks">
+            {night.notes.map((n) => <li>{n}</li>)}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Directions />
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section__head">
+        <h2>Can't make {night.dayName}?</h2>
+        <p class="lede">We dance six nights a week. Pick another one.</p>
+      </div>
+      <div class="othernights">
+        {
+          others.map((n) => (
+            <a class="btn" href={`${P}/${n.slug}`} style={`--c:${n.color};--on:${n.on}`}>
+              {n.short} · {n.title}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>

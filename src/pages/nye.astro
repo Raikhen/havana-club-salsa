@@ -1,0 +1,78 @@
+---
+import Classic from '../layouts/Classic.astro';
+import Slideshow from '../components/Slideshow.astro';
+import ClassicDirections from '../components/ClassicDirections.astro';
+import { site, nye, floorPhoto } from '../data/site';
+
+const photos = [22, 71, 21, 70, 74, 28, 32, 40, 96, 113, 44, 107].map(floorPhoto);
+---
+
+<Classic title={`Havana Club's ${nye.edition} Annual ${nye.title}`} description={nye.blurb}>
+  <section class="block">
+    <div class="page">
+      <div>
+        <p class="kicker">{nye.dateLabel} · {nye.age} · <span data-countdown={nye.startsAt}></span></p>
+        <h1>Havana Club's {nye.edition} Annual {nye.title}</h1>
+        <p class="shout">{nye.headline}</p>
+        <p>
+          {nye.crowd} — {nye.dateLabel}, for our {nye.edition} annual New Year's Eve Party! {nye.blurb}
+        </p>
+
+        <h2>Event details</h2>
+        <ol class="rows">
+          {
+            nye.schedule.map((s) => (
+              <li>
+                <span class="t">{s.time}</span>
+                <span>{s.what}</span>
+              </li>
+            ))
+          }
+        </ol>
+
+        <h2>Tickets</h2>
+        <ul class="prices">
+          {
+            nye.prices.map((p) => (
+              <li>
+                <b>{p.amount}</b>
+                {p.label}
+              </li>
+            ))
+          }
+        </ul>
+        <dl class="rows" style="margin-top:1rem">
+          <div>
+            <dt>Reserve by text</dt>
+            <dd><a class="link" href={site.smsHref}>{site.phone}</a></dd>
+          </div>
+          <div>
+            <dt>Reserve by e‑mail</dt>
+            <dd><a class="link" href={`mailto:${site.email}`}>{site.email}</a></dd>
+          </div>
+        </dl>
+      </div>
+      <div class="side">
+        <Slideshow photos={photos} eager />
+        <div>
+          <h2 style="margin-top:0">Good to know</h2>
+          <dl class="rows">
+            <div>
+              <dt>Included</dt>
+              <dd>{nye.includes}</dd>
+            </div>
+            <div>
+              <dt>Dress code</dt>
+              <dd>{nye.dress}</dd>
+            </div>
+            <div>
+              <dt>Who</dt>
+              <dd>{nye.welcome}</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+  <ClassicDirections />
+</Classic>

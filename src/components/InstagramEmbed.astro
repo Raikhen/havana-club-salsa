@@ -1,0 +1,32 @@
+---
+// The club's six most recent Instagram posts, in Instagram's own embed frame.
+// It is a plain lazy iframe: nothing from Instagram loads until a visitor scrolls
+// near it, and no Instagram script runs in our page. Shared by all three designs.
+import { site } from '../data/site';
+---
+
+<div class="ig">
+  <iframe
+    src={`${site.instagram}embed/`}
+    title={`Latest posts from Havana Club on Instagram (${site.instagramHandle})`}
+    loading="lazy"
+    scrolling="no"></iframe>
+</div>
+
+<style>
+  .ig {
+    container-type: inline-size;
+    width: 100%;
+    max-width: 34rem;
+  }
+
+  /* Instagram's frame is a fixed header plus two rows of three square posts */
+  .ig iframe {
+    display: block;
+    width: 100%;
+    height: calc(66.7cqi + 150px);
+    border: 0;
+    border-radius: 14px;
+    background: #fff;
+  }
+</style>

@@ -1,0 +1,34 @@
+---
+import MapEmbed from './MapEmbed.astro';
+import { site, directions } from '../data/site';
+
+interface Props {
+  plain?: boolean;
+  /** Heading level for the address: the /directions page uses it as its h1. */
+  as?: 'h1' | 'h2';
+}
+
+const { plain = false, as: Heading = 'h2' } = Astro.props;
+const ways = [directions.walking, directions.driving, directions.parking];
+---
+
+<section class:list={['where', 'section', { 'where--plain': plain }]} id="directions">
+  <div class="wrap">
+    <p class="eyebrow">Directions · between Harvard and MIT</p>
+    <Heading class="where__address">
+      {site.address.street}
+      <span>{site.address.area}</span>
+    </Heading>
+    <div class="where__ways">
+      {
+        ways.map((w) => (
+          <div>
+            <h3>{w.title}</h3>
+            <p>{w.body}</p>
+          </div>
+        ))
+      }
+    </div>
+    <div class="mapwrap"><MapEmbed /></div>
+  </div>
+</section>

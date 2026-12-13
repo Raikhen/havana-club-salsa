@@ -1,0 +1,21 @@
+---
+interface Props {
+  items: { time: string; what: string; note?: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<ol class="timeline">
+  {
+    items.map((item) => (
+      <li>
+        <span class="t">{item.time}</span>
+        <span>
+          <b>{item.what}</b>
+          {item.note && <small>{item.note}</small>}
+        </span>
+      </li>
+    ))
+  }
+</ol>

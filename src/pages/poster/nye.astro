@@ -1,0 +1,123 @@
+---
+import Base from '../../layouts/Base.astro';
+import PhotoDeck from '../../components/PhotoDeck.astro';
+import Directions from '../../components/Directions.astro';
+import Timeline from '../../components/Timeline.astro';
+import { site, nye, floorPhoto } from '../../data/site';
+
+// Santa hats, costumes and the big-crowd shots feel right for the occasion.
+const photos = [22, 71, 21, 70, 74, 28, 32, 40, 96, 113, 44, 107].map(floorPhoto);
+---
+
+<Base
+  title={`Havana Club's ${nye.edition} Annual ${nye.title}`}
+  description={nye.blurb}
+  image={photos[0]}
+>
+  <section class="nye section on-dark">
+    <div class="wrap hero__grid" style="padding-block:0">
+      <div>
+        <p class="countdown" data-countdown={nye.startsAt}></p>
+        <h1 class="nye__title">
+          <small>Havana Club's {nye.edition} annual · {nye.dateLabel}</small>
+          New Year's Eve
+        </h1>
+        <p class="lede">{nye.headline}</p>
+        <p style="margin-bottom:1.75rem">{nye.crowd} — {nye.dateLabel}, for our {nye.edition} annual New Year's Eve Party! {nye.blurb}</p>
+        <div class="cta-row">
+          <a class="btn" href="#tickets">Tickets</a>
+          <a class="textlink" href="#directions">How to get here</a>
+        </div>
+      </div>
+      <div class="hero__stage">
+        <PhotoDeck photos={photos} eager />
+      </div>
+    </div>
+  </section>
+
+  <section class="section details">
+    <div class="wrap details__grid">
+      <div>
+        <div class="details__block">
+          <h2 id="tickets">Tickets</h2>
+          <ul class="prices" style="display:grid">
+            {
+              nye.prices.map((p) => (
+                <li>
+                  <b>{p.amount}</b>
+                  <span>{p.label}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <dl class="facts">
+            <div>
+              <dt>To reserve</dt>
+              <dd>
+                Text <a class="textlink" href={site.smsHref}>{site.phone}</a><br />
+                E-mail <a class="textlink" href={`mailto:${site.email}`}>{site.email}</a>
+              </dd>
+            </div>
+          </dl>
+        </div>
+        <div class="details__block">
+          <h2>The evening</h2>
+          <Timeline items={nye.schedule} />
+        </div>
+      </div>
+      <div>
+        <div class="details__block">
+          <h2>Good to know</h2>
+          <dl class="facts">
+            <div>
+              <dt>Ages</dt>
+              <dd>{nye.age}</dd>
+            </div>
+            <div>
+              <dt>Included</dt>
+              <dd>{nye.includes}</dd>
+            </div>
+            <div>
+              <dt>Dress code</dt>
+              <dd>{nye.dress}</dd>
+            </div>
+            <div>
+              <dt>Who</dt>
+              <dd>{nye.welcome}</dd>
+            </div>
+          </dl>
+        </div>
+        <div class="details__block">
+          <ul class="checks">
+            <li>Champagne toast</li>
+            <li>Hors d'oeuvres</li>
+            <li>Boston's best bachata and salsa music and dancing</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Directions />
+</Base>
+
+<style>
+  .nye__title {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: var(--step-4);
+    line-height: 0.88;
+    color: var(--mango);
+    margin-block: 1rem 1.5rem;
+  }
+
+  .nye__title small {
+    display: block;
+    font-family: var(--poster);
+    text-transform: uppercase;
+    font-size: 0.3em;
+    line-height: 1.1;
+    color: var(--paper);
+    margin-bottom: 0.45em;
+  }
+</style>

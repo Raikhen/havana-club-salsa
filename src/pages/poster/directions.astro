@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import Directions from '../../components/Directions.astro';
+import PhotoRibbon from '../../components/PhotoRibbon.astro';
+import { site, floorThumb } from '../../data/site';
+
+const top = [6, 14, 19, 27, 35, 43, 50, 58, 66, 73, 81, 88].map(floorThumb);
+const bottom = [95, 104, 109, 115, 119, 2, 11, 20, 30, 38, 47, 55].map(floorThumb);
+---
+
+<Base
+  title="Havana Club Directions"
+  description={`Havana Club is at ${site.address.full} — a one minute walk from the Red Line's Central stop, with an inexpensive parking garage right next door.`}
+>
+  <Directions as="h1" />
+  <PhotoRibbon top={top} bottom={bottom} />
+</Base>

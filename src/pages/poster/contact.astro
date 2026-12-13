@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import PhotoDeck from '../../components/PhotoDeck.astro';
+import { site, floorPhoto } from '../../data/site';
+
+const photos = [29, 62, 36, 85, 39, 59, 92, 100].map(floorPhoto);
+
+const P = '/poster';
+---
+
+<Base title="Contact Havana Club" description="How to get in touch with Havana Club.">
+  <div class="wrap">
+    <header class="pagehead">
+      <p class="eyebrow">Contact</p>
+      <h1>Get in touch</h1>
+    </header>
+    <div class="contact__grid">
+      <div>
+        <p class="lede">
+          Most questions are answered on the <a class="textlink" href={`${P}/#nights`}>night pages</a> — times, prices,
+          dress code and who can come. For anything else:
+        </p>
+        <dl class="facts" style="margin-top:2rem">
+          <div>
+            <dt>By text</dt>
+            <dd>
+              <a class="textlink" href={site.smsHref}>{site.phone}</a><br />
+              Please contact via TEXT. There just isn't enough time to answer 100 calls a day/night. Texts work much,
+              much better. Thanks!
+            </dd>
+          </div>
+          <div>
+            <dt>By e-mail</dt>
+            <dd><a class="textlink" href={`mailto:${site.email}`}>{site.email}</a></dd>
+          </div>
+          <div>
+            <dt>Instagram</dt>
+            <dd>
+              <a class="textlink" href={site.instagram} target="_blank" rel="noopener">{site.instagramHandle}</a>
+            </dd>
+          </div>
+          <div>
+            <dt>In person</dt>
+            <dd><a class="textlink" href={`${P}/directions`}>{site.address.full}</a></dd>
+          </div>
+        </dl>
+      </div>
+      <div style="padding:5% 6% 9%">
+        <PhotoDeck photos={photos} eager />
+      </div>
+    </div>
+  </div>
+</Base>

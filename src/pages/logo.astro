@@ -1,0 +1,192 @@
+---
+// Review page: colour versions of the mambo lady, shown large on the site's two backgrounds.
+// Delete this page and public/logo/ once a version is chosen.
+const versions = [
+  {
+    id: 'original',
+    src: '/logo/original.png',
+    name: 'Live site today',
+    note: 'The 130 × 149 pixel file from havanaclubsalsa.com, enlarged. For reference.',
+  },
+  {
+    id: 'scan',
+    src: '/logo/scan.webp',
+    name: 'A · Poster scan, untouched colours',
+    note: 'The colours exactly as the poster was scanned: white trousers, terracotta sash.',
+  },
+  {
+    id: 'rich',
+    src: '/logo/rich.webp',
+    name: 'B · Richer',
+    note: 'Every colour more saturated. The trousers stay white.',
+  },
+  {
+    id: 'warm',
+    src: '/logo/warm.webp',
+    name: 'C · Warm',
+    note: 'Cream trousers, redder sash and stripes, slightly warmer skin and hat.',
+  },
+  {
+    id: 'club',
+    src: '/logo/club.webp',
+    name: 'D · Club colours',
+    note: 'Closest to the old logo: pale yellow trousers, crimson sash, golden hat, darker complexion. The site uses this one now.',
+  },
+  {
+    id: 'bold',
+    src: '/logo/bold.webp',
+    name: 'E · Bold',
+    note: 'The same idea as D pushed further.',
+  },
+];
+const grounds = [
+  { name: 'On maroon (the masthead)', bg: '#5b171b' },
+  { name: 'On cream (the page)', bg: '#fff8ea' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Mambo lady: colour versions</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: clamp(1rem, 3vw, 2.5rem);
+        font: 16px/1.5 ui-sans-serif, system-ui, sans-serif;
+        background: #1c1513;
+        color: #f4ece0;
+      }
+      h1 {
+        margin: 0 0 0.25rem;
+        font-size: clamp(1.5rem, 3vw, 2.2rem);
+      }
+      h2 {
+        margin: 2.5rem 0 0.75rem;
+        font-size: 0.8rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        opacity: 0.7;
+      }
+      a {
+        color: #ffd24d;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(0.5rem, 1.5vw, 1.25rem);
+      }
+      figure {
+        margin: 0;
+      }
+      .stage {
+        display: grid;
+        place-items: center;
+        height: min(78vh, 46vw);
+        padding: clamp(0.75rem, 2vw, 2rem);
+        border-radius: 14px;
+      }
+      .stage img {
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: 100%;
+        object-fit: contain;
+      }
+      /* show the small files' real pixels instead of the browser's blur */
+      .stage img[data-id='original'] {
+        image-rendering: auto;
+      }
+      figcaption {
+        padding: 0.6rem 0.15rem 0;
+        font-size: 0.9rem;
+      }
+      figcaption b {
+        display: block;
+        font-size: 1rem;
+      }
+      .small {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+      .chip {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.9rem 1.4rem;
+        border-radius: 14px;
+        background: #5b171b;
+        font: 700 2rem/1 Georgia, serif;
+        color: #fff8ea;
+      }
+      .chip img {
+        height: 104px;
+        width: auto;
+      }
+      .chip small {
+        display: block;
+        margin-top: 0.4rem;
+        font: 500 0.8rem/1 ui-sans-serif, system-ui, sans-serif;
+        opacity: 0.75;
+      }
+      @media (max-width: 760px) {
+        .row {
+          grid-template-columns: 1fr;
+        }
+        .stage {
+          height: 90vw;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Mambo lady: colour versions</h1>
+    <p>
+      The site currently uses version D. <a href="/">Back to the site</a>
+    </p>
+
+    {
+      grounds.map((g) => (
+        <>
+          <h2>{g.name}</h2>
+          <div class="row">
+            {versions.map((v) => (
+              <figure>
+                <div class="stage" style={`background:${g.bg}`}>
+                  <img src={v.src} alt={v.name} data-id={v.id} />
+                </div>
+                <figcaption>
+                  <b>{v.name}</b>
+                  {v.note}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </>
+      ))
+    }
+
+    <h2>At the size the masthead uses</h2>
+    <div class="small">
+      {
+        versions.map((v) => (
+          <div class="chip">
+            <img src={v.src} alt="" />
+            <span>
+              Havana Club
+              <small>{v.name}</small>
+            </span>
+          </div>
+        ))
+      }
+    </div>
+  </body>
+</html>
