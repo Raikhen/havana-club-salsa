@@ -1,9 +1,18 @@
 ---
 import '@fontsource/abril-fatface';
+// title fonts on trial, see TitleFont.astro
+import '@fontsource/yeseva-one';
+import '@fontsource/limelight';
+import '@fontsource/alfa-slab-one';
+import '@fontsource/lilita-one';
+import '@fontsource/righteous';
+import '@fontsource/shrikhand';
+import '@fontsource/pacifico';
 import '@fontsource-variable/rubik';
 import '../styles/classic.css';
 import Tonight from '../components/Tonight.astro';
 import VersionSwitch from '../components/VersionSwitch.astro';
+import TitleFont from '../components/TitleFont.astro';
 import { site, nights, nye, floorPhoto } from '../data/site';
 
 interface Props {
@@ -25,7 +34,6 @@ const here = (href: string) => (href.replace(/\/$/, '') === path ? 'page' : unde
 const days = [1, 2, 4, 5, 6, 0]
   .map((d) => nights.find((n) => n.day === d)!)
   .map((n) => ({ href: `${B}/${n.slug}`, label: `${n.dayName}s`, short: n.dayName.slice(0, 3), style: n.style }));
-const onNight = days.some((d) => d.href === path);
 const home = { href: `${B}/`, label: 'Home' };
 const more = [
   ...(nye.show ? [{ href: `${B}/nye`, label: "New Year's" }] : []),
@@ -39,34 +47,12 @@ const more = [
   <head>
     <meta charset="utf-8" />
     <script is:inline>
-      // Review aid: three navigation styles, picked with ?nav=1|2|3 or the "Menu" pill.
-      // Once one is chosen, keep only the classList line (see README).
-      (function () {
-        var d = document.documentElement;
-        d.classList.add('js');
-        var q = new URLSearchParams(location.search);
-        var n = q.get('nav');
-        try {
-          if (!/^[123]$/.test(n || '')) n = sessionStorage.getItem('hc-nav');
-        } catch (e) {}
-        d.dataset.nav = /^[123]$/.test(n || '') ? n : '2';
-        if (q.has('bare')) d.classList.add('bare');
-        if (q.get('nav')) {
-          // keep the chosen style while clicking around inside a comparison frame
-          document.addEventListener(
-            'click',
-            function (e) {
-              var a = e.target.closest && e.target.closest('a[href^="/"]');
-              if (!a || a.target) return;
-              var u = new URL(a.href);
-              u.searchParams.set('nav', d.dataset.nav);
-              if (q.has('bare')) u.searchParams.set('bare', '1');
-              a.href = u.toString();
-            },
-            true,
-          );
-        }
-      })();
+      document.documentElement.classList.add('js');
+      // Review aid: the title font picked with the "Aa" button (TitleFont.astro), or ?font=<id>
+      try {
+        var font = new URLSearchParams(location.search).get('font') || localStorage.getItem('hc-font');
+        if (font) document.documentElement.dataset.font = font;
+      } catch (e) {}
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
@@ -97,7 +83,7 @@ const more = [
         }
       </div>
 
-      <div class="head on-dark">
+      <div class="head on-dark" data-head>
         <header class="masthead">
           <a class="brand" href={home.href} aria-label="Havana Club — home">
             <img src="/mambo-lady.webp" alt="" width="437" height="640" />
@@ -107,26 +93,9 @@ const more = [
             </span>
           </a>
 
-          <!-- styles 2 and 3, wide screens: links in the masthead -->
+          <!-- wide screens: the links sit in the bar -->
           <nav class="navline" aria-label="Main">
             <a href={home.href} aria-current={here(home.href)}>{home.label}</a>
-            <div class="drop" data-drop>
-              <button class="drop__btn" type="button" aria-expanded="false" data-current={onNight ? '' : undefined}>
-                Nights
-              </button>
-              <ul class="drop__panel">
-                {
-                  days.map((d) => (
-                    <li>
-                      <a href={d.href} aria-current={here(d.href)}>
-                        <b>{d.label}</b>
-                        <small>{d.style}</small>
-                      </a>
-                    </li>
-                  ))
-                }
-              </ul>
-            </div>
             <span class="navline__days">
               {
                 days.map((d) => (
@@ -145,33 +114,7 @@ const more = [
           </button>
         </header>
 
-        <!-- style 1: a strip of tabs under the masthead -->
-        <nav class="tabs" aria-label="Main">
-          <ul>
-            <li><a href={home.href} aria-current={here(home.href)}>{home.label}</a></li>
-            {
-              days.map((d) => (
-                <li>
-                  <a href={d.href} aria-current={here(d.href)} aria-label={d.label}>
-                    <span class="full">{d.label}</span>
-                    <span class="short">{d.short}</span>
-                  </a>
-                </li>
-              ))
-            }
-            {
-              more.map((l) => (
-                <li>
-                  <a href={l.href} aria-current={here(l.href)}>
-                    {l.label}
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </nav>
-
-        <!-- styles 2 and 3, narrow screens: everything behind the menu button -->
+        <!-- narrow screens: everything behind the menu button -->
         <nav class="menu" id="menu" aria-label="Menu" data-menu>
           <ul class="menu__nights">
             {
@@ -214,66 +157,65 @@ const more = [
       <p class="legal">© Havana Club Salsa {site.founded}–{year}</p>
     </footer>
 
-    <!-- Review aid: delete with the navigation styles that are not chosen. -->
-    <div class="navpick" role="group" aria-label="Menu style" data-navpick>
-      <span class="navpick__label">Menu</span>
-      <button type="button" data-v="1">1 · Tabs</button>
-      <button type="button" data-v="2">2 · Dropdown</button>
-      <button type="button" data-v="3">3 · Sticky</button>
-    </div>
-
     <script is:inline>
       (function () {
-        var d = document.documentElement;
+        var head = document.querySelector('[data-head]');
         var btn = document.querySelector('[data-menu-btn]');
         var menu = document.querySelector('[data-menu]');
-        var drop = document.querySelector('[data-drop]');
         function setMenu(open) {
           menu.classList.toggle('is-open', open);
           btn.setAttribute('aria-expanded', String(open));
         }
-        function setDrop(open) {
-          drop.classList.toggle('is-open', open);
-          drop.querySelector('button').setAttribute('aria-expanded', String(open));
-        }
         btn.addEventListener('click', function () {
           setMenu(!menu.classList.contains('is-open'));
         });
-        drop.querySelector('button').addEventListener('click', function () {
-          setDrop(!drop.classList.contains('is-open'));
-        });
-        document.addEventListener('click', function (e) {
-          if (!drop.contains(e.target)) setDrop(false);
-        });
         document.addEventListener('keydown', function (e) {
-          if (e.key === 'Escape') {
-            setMenu(false);
-            setDrop(false);
-          }
+          if (e.key === 'Escape') setMenu(false);
         });
 
-        // review aid: the "Menu" pill
-        var pick = document.querySelector('[data-navpick]');
-        function mark() {
-          pick.querySelectorAll('button').forEach(function (b) {
-            b.setAttribute('aria-pressed', String(b.dataset.v === d.dataset.nav));
-          });
+        // The header starts tall, with the tagline, and shrinks to a slim bar in step with
+        // the scroll position: its lower edge moves up with the page until the bar is slim.
+        // .head stays locked at the tall height throughout, so the page below never moves.
+        var bar = head.querySelector('.masthead');
+        var tag = head.querySelector('.masthead__tag');
+        var tall = 0;
+        var slim = 0;
+        var start = 0;
+        function h(el) {
+          return el.getBoundingClientRect().height;
         }
-        pick.addEventListener('click', function (e) {
-          var b = e.target.closest('button');
-          if (!b) return;
-          d.dataset.nav = b.dataset.v;
-          try {
-            sessionStorage.setItem('hc-nav', b.dataset.v);
-          } catch (err) {}
-          setMenu(false);
-          mark();
-        });
-        mark();
+        function update() {
+          var range = tall - slim;
+          var k = range > 0 ? Math.min(1, Math.max(0, (window.scrollY - start) / range)) : 0;
+          head.style.setProperty('--k', k.toFixed(4));
+          bar.style.height = tall - k * range + 'px';
+        }
+        // Both sizes depend on the window's width and the fonts, so they are measured, not assumed.
+        function measure() {
+          head.classList.remove('is-live');
+          head.style.height = '';
+          bar.style.height = '';
+          head.style.setProperty('--k', 0);
+          head.style.setProperty('--tag-h', h(tag) + 'px');
+          tall = h(bar);
+          head.classList.add('is-live');
+          head.style.setProperty('--k', 1);
+          slim = h(bar);
+          head.style.height = tall + 'px';
+          // the bar starts to shrink when it reaches the top of the window
+          var above = head.previousElementSibling;
+          start = (above ? above.getBoundingClientRect().bottom : head.parentElement.getBoundingClientRect().top) + window.scrollY;
+          update();
+        }
+        window.addEventListener('scroll', update, { passive: true });
+        window.addEventListener('resize', measure);
+        window.addEventListener('load', measure);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+        measure();
       })();
     </script>
 
     <Tonight base={B} />
-    <VersionSwitch current="classic" />
+    <VersionSwitch current="classic"><TitleFont /></VersionSwitch>
   </body>
 </html>

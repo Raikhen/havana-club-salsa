@@ -1,5 +1,6 @@
 ---
-// Review aid: a small pill for flipping between the three designs.
+// Review aid: a small pill, bottom right, for flipping between the three designs.
+// A layout can add its own review control to the pill through the slot.
 // Delete this component (and its three uses in src/layouts) once a design is chosen.
 import { nights, nye } from '../data/site';
 
@@ -31,15 +32,15 @@ const tail = shared.includes(rest) ? `/${rest}` : '';
       </a>
     ))
   }
+  <slot />
 </nav>
 
 <style>
   .vs {
     position: fixed;
     z-index: 1000;
-    left: 50%;
+    right: 0.75rem;
     bottom: 0.75rem;
-    translate: -50% 0;
     display: flex;
     align-items: center;
     gap: 0.2rem;

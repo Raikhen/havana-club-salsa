@@ -19,6 +19,9 @@
   --line: oklch(0.88 0.035 70);
 
   --display: 'Abril Fatface', 'Bodoni 72', Didot, Georgia, serif;
+  /* per-font corrections, see "title fonts on trial" at the end of this file */
+  --ds: 1;
+  --name-scale: 1;
   --body: 'Rubik Variable', 'Rubik', ui-sans-serif, system-ui, sans-serif;
 
   --step--1: clamp(0.84rem, 0.8rem + 0.15vw, 0.93rem);
@@ -53,7 +56,7 @@ body {
   background:
     radial-gradient(circle, var(--orange-dot) 0 2.5px, transparent 3px) 0 0 / 16px 16px,
     var(--orange);
-  padding: clamp(0.4rem, 2vw, 1.5rem) clamp(0.4rem, 2.5vw, 2rem) 7.5rem;
+  padding: clamp(0.4rem, 2vw, 1.5rem) clamp(0.4rem, 2.5vw, 2rem) 4.25rem;
 }
 
 img {
@@ -172,36 +175,59 @@ a {
 }
 
 /* ── header: brand and navigation ───────────────────────────────────────── */
-/* Three navigation styles live here for review, chosen by html[data-nav]:
-     1  a strip of tabs under the masthead (it scrolls sideways on a phone)
-     2  links in the masthead with a "Nights" dropdown; a menu button on a phone (default)
-     3  a slim bar that stays at the top while you scroll; a menu button on a phone
-   Once one is chosen, delete the rules of the other two (see README). */
+/* The bar stays at the top of the window. It starts tall, with the tagline, and
+   shrinks to one slim line as the page is scrolled. Wide screens show the links;
+   narrow ones a menu button.
+
+   The script in Classic.astro sets --k on .head: 0 at the top of the page, 1 once
+   the bar is slim, and everything in between follows the scroll position, so the
+   bar's lower edge moves with the page instead of animating on its own. .head
+   itself keeps the tall height (the script locks it), so the page below never
+   moves; the part the slim bar no longer covers is see-through and lets clicks
+   pass. Without JavaScript the bar simply stays tall. */
 
 .head {
-  background: var(--maroon);
+  --k: 0;
+  --bar-pad: 0.9rem;
+  --logo: 64px;
+  --name: clamp(2.25rem, 0.3rem + 3vw, 2.5rem);
+  position: sticky;
+  top: 0;
+  z-index: 40;
   color: var(--cream);
+  pointer-events: none;
+}
+
+.head > * {
+  pointer-events: auto;
+}
+
+/* links inside the page stop below the bar, not under it */
+[id] {
+  scroll-margin-top: 4.5rem;
 }
 
 .masthead {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-  padding: clamp(0.8rem, 2vw, 1.4rem) var(--pad);
+  gap: 0.75rem 1.25rem;
+  padding: calc(var(--bar-pad) - (var(--bar-pad) - 0.45rem) * var(--k)) var(--pad);
+  background: var(--maroon);
+  box-shadow: 0 8px 18px -10px oklch(0.2 0.08 22 / calc(0.7 * var(--k)));
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: clamp(0.65rem, 1.5vw, 1.15rem);
+  gap: calc(0.9rem - 0.25rem * var(--k));
   min-width: 0;
   color: inherit;
   text-decoration: none;
 }
 
 .brand img {
-  width: clamp(50px, 6vw, 74px);
+  width: calc(var(--logo) - (var(--logo) - 38px) * var(--k));
   flex: none;
   transform-origin: 50% 90%;
   animation: sway 2.6s ease-in-out infinite alternate;
@@ -219,8 +245,8 @@ a {
 .masthead__name {
   display: block;
   font-family: var(--display);
-  font-size: clamp(2rem, 1.1rem + 3vw, 3.5rem);
-  line-height: 0.95;
+  font-size: calc((var(--name) - (var(--name) - 1.6rem) * var(--k)) * var(--name-scale));
+  line-height: 1;
   letter-spacing: 0.01em;
   white-space: nowrap;
 }
@@ -230,120 +256,53 @@ a {
   margin-top: 0.3rem;
   color: var(--yellow);
   font-weight: 500;
-  font-size: var(--step--1);
+  font-size: 0.86rem;
   line-height: 1.3;
+  text-wrap: balance;
 }
 
-/* links in the masthead (styles 2 and 3, wide screens) */
+/* --tag-h is the tagline's full height, measured by the script */
+.head.is-live .masthead__tag {
+  height: calc(var(--tag-h) * (1 - var(--k)));
+  margin-top: calc(0.3rem * (1 - var(--k)));
+  overflow: hidden;
+  opacity: calc(1 - 1.6 * var(--k));
+}
+
+/* the links (wide screens) */
 
 .navline {
   display: flex;
   align-items: center;
-  gap: 0.1rem;
   flex: none;
 }
 
-.navline a,
-.drop__btn {
-  display: flex;
-  align-items: center;
-  gap: 0.45em;
-  padding: 0.6em 0.8em;
-  border: 0;
+.navline a {
+  display: block;
+  padding: 0.55em 0.85em;
   border-radius: 999px;
-  background: none;
   color: var(--cream);
-  font: 700 var(--step--1) / 1.2 var(--body);
-  letter-spacing: 0.07em;
+  font: 700 0.82rem / 1.2 var(--body);
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
-  cursor: pointer;
   transition:
     background-color 0.2s,
     color 0.2s;
 }
 
-.navline a:hover,
-.drop__btn:hover,
-.drop.is-open .drop__btn {
+.navline a:hover {
   background: oklch(1 0 0 / 0.13);
 }
 
-.navline a[aria-current='page'],
-.drop__btn[data-current] {
+.navline a[aria-current='page'] {
   color: var(--yellow);
 }
 
-.drop {
-  position: relative;
-}
-
-.drop__btn::after {
-  content: '';
-  width: 0.42em;
-  height: 0.42em;
-  border: solid currentColor;
-  border-width: 0 2px 2px 0;
-  rotate: 45deg;
-  translate: 0 -0.15em;
-}
-
-.drop__panel {
-  display: none;
-  position: absolute;
-  z-index: 50;
-  top: 100%;
-  left: 0;
-  min-width: 18rem;
-  padding: 0.45rem;
-  border-radius: 14px;
-  background: var(--cream);
-  box-shadow: 0 18px 40px -12px oklch(0.2 0.08 22 / 0.6);
-}
-
-.drop:hover .drop__panel,
-.drop:focus-within .drop__panel,
-.drop.is-open .drop__panel {
-  display: block;
-}
-
-.navline .drop__panel a {
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1.25rem;
-  padding: 0.6rem 0.8rem;
-  border-radius: 9px;
-  color: var(--ink);
-  font-size: var(--step-0);
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-.navline .drop__panel a:hover {
-  background: var(--butter);
-}
-
-.navline .drop__panel a[aria-current='page'] {
-  color: var(--red);
-}
-
-.drop__panel small,
-.menu__nights small {
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.drop__panel small {
-  color: var(--ink-soft);
-}
-
-/* style 3 lists the days themselves instead of a dropdown */
 .navline__days {
-  display: none;
-  margin-inline: 0.25rem;
+  display: flex;
+  margin-inline: 0.4rem;
   padding: 0.15rem;
   border-radius: 999px;
   background: oklch(1 0 0 / 0.1);
@@ -353,7 +312,20 @@ a {
   padding: 0.45em 0.65em;
 }
 
-/* the menu button and its panel (styles 2 and 3, narrow screens) */
+/* a little less air where the links only just fit */
+@media (max-width: 1179px) {
+  .navline a {
+    padding-inline: 0.62em;
+  }
+  .navline__days {
+    margin-inline: 0.25rem;
+  }
+  .navline__days a {
+    padding-inline: 0.55em;
+  }
+}
+
+/* the menu button and its panel (narrow screens) */
 
 .menubtn {
   display: none;
@@ -429,11 +401,15 @@ a {
   display: block;
   font-family: var(--display);
   font-weight: 400;
-  font-size: 1.25rem;
+  font-size: calc(1.25rem * var(--ds));
 }
 
 .menu__nights small {
   color: var(--yellow);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 .menu__more {
@@ -452,7 +428,7 @@ a {
   border-radius: 10px;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1099px) {
   .navline {
     display: none;
   }
@@ -466,184 +442,14 @@ a {
   }
 }
 
-/* style 1: tabs */
-
-.tabs {
-  display: none;
-  background: var(--maroon-deep);
-}
-
-.tabs ul {
-  display: flex;
-  padding-inline: calc(var(--pad) - 0.5rem);
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.tabs ul::-webkit-scrollbar {
-  display: none;
-}
-
-.tabs li {
-  flex: 1 0 auto;
-}
-
-.tabs a {
-  display: block;
-  padding: 0.8rem 0.5rem 0.6rem;
-  border-bottom: 3px solid transparent;
-  color: var(--cream);
-  font: 700 var(--step--1) / 1.2 var(--body);
-  letter-spacing: 0.07em;
-  text-align: center;
-  text-transform: uppercase;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: background-color 0.2s;
-}
-
-.tabs a:hover {
-  background: oklch(1 0 0 / 0.08);
-}
-
-.tabs a[aria-current='page'] {
-  color: var(--yellow);
-  border-bottom-color: var(--yellow);
-}
-
-.tabs .short {
-  display: none;
-}
-
-@media (max-width: 1000px) {
-  .tabs .full {
-    display: none;
-  }
-  .tabs .short {
-    display: inline;
-  }
-}
-
-html[data-nav='1'] .tabs {
-  display: block;
-}
-
-html[data-nav='1'] .navline,
-html[data-nav='1'] .menubtn,
-html[data-nav='1'] .menu {
-  display: none !important;
-}
-
-/* style 3: slim and sticky */
-
-html[data-nav='3'] .head {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  box-shadow: 0 8px 18px -10px oklch(0.2 0.08 22 / 0.7);
-}
-
-html[data-nav='3'] .masthead {
-  padding-block: 0.45rem;
-}
-
-html[data-nav='3'] .brand img {
-  width: 38px;
-}
-
-html[data-nav='3'] .masthead__name {
-  font-size: 1.6rem;
-}
-
-html[data-nav='3'] .masthead__tag,
-html[data-nav='3'] .drop {
-  display: none;
-}
-
-html[data-nav='3'] .navline__days {
-  display: flex;
-}
-
-html[data-nav='3'] [id] {
-  scroll-margin-top: 4.5rem;
-}
-
 @media (max-width: 560px) {
-  .masthead {
-    padding-block: 0.55rem;
-  }
-  .brand img {
-    width: 40px;
-  }
-  .masthead__name {
-    font-size: 1.8rem;
+  .head {
+    --bar-pad: 0.7rem;
+    --logo: 50px;
+    --name: min(2rem, 8.2vw);
   }
   .masthead__tag {
-    display: none;
-  }
-}
-
-/* review aid: the "Menu" pill above the design switcher */
-
-.navpick {
-  position: fixed;
-  z-index: 1000;
-  left: 50%;
-  bottom: 3.6rem;
-  translate: -50% 0;
-  display: flex;
-  align-items: center;
-  gap: 0.2rem;
-  padding: 0.3rem;
-  border-radius: 999px;
-  background: #17110f;
-  color: #fff;
-  font: 600 13px/1 ui-sans-serif, system-ui, sans-serif;
-  box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
-  white-space: nowrap;
-}
-
-.navpick__label {
-  padding: 0 0.5rem 0 0.7rem;
-  opacity: 0.6;
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.navpick button {
-  padding: 0.5rem 0.75rem;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
-.navpick button:hover {
-  background: rgb(255 255 255 / 0.14);
-}
-
-.navpick button[aria-pressed='true'] {
-  background: #fff;
-  color: #17110f;
-}
-
-html.bare .navpick,
-html.bare .vs {
-  display: none;
-}
-
-@media (max-width: 520px) {
-  .navpick__label {
-    display: none;
-  }
-}
-
-@media print {
-  .navpick {
-    display: none;
+    font-size: 0.8rem;
   }
 }
 
@@ -666,7 +472,7 @@ html.bare .vs {
 .opening__box h1 {
   font-family: var(--display);
   font-weight: 400;
-  font-size: var(--step-3);
+  font-size: calc(var(--step-3) * var(--ds));
   line-height: 1;
   color: var(--red);
 }
@@ -802,7 +608,7 @@ html.bare .vs {
 .block__title {
   font-family: var(--display);
   font-weight: 400;
-  font-size: var(--step-3);
+  font-size: calc(var(--step-3) * var(--ds));
   line-height: 1.05;
   color: var(--maroon);
   margin-bottom: 1.25rem;
@@ -897,7 +703,7 @@ html.bare .vs {
 .card__title {
   font-family: var(--display);
   font-weight: 400;
-  font-size: var(--step-2);
+  font-size: calc(var(--step-2) * var(--ds));
   line-height: 1.1;
 }
 
@@ -1034,7 +840,7 @@ html.bare .vs {
 /* ── directions ─────────────────────────────────────────────────────────── */
 
 .address {
-  font-size: var(--step-2);
+  font-size: calc(var(--step-2) * var(--ds));
   font-family: var(--display);
   line-height: 1.15;
   color: var(--red);
@@ -1091,7 +897,7 @@ html.bare .vs {
 .party__text h2 {
   font-family: var(--display);
   font-weight: 400;
-  font-size: var(--step-3);
+  font-size: calc(var(--step-3) * var(--ds));
   line-height: 1.02;
 }
 
@@ -1166,7 +972,7 @@ html.bare .vs {
 .page h1 {
   font-family: var(--display);
   font-weight: 400;
-  font-size: var(--step-3);
+  font-size: calc(var(--step-3) * var(--ds));
   line-height: 1.02;
   color: var(--maroon);
   margin-bottom: 0.75rem;
@@ -1174,7 +980,7 @@ html.bare .vs {
 
 .shout {
   font-family: var(--display);
-  font-size: var(--step-1);
+  font-size: calc(var(--step-1) * var(--ds));
   line-height: 1.25;
   color: var(--red);
   margin-bottom: 1rem;
@@ -1183,7 +989,7 @@ html.bare .vs {
 .page h2 {
   font-family: var(--display);
   font-weight: 400;
-  font-size: var(--step-2);
+  font-size: calc(var(--step-2) * var(--ds));
   line-height: 1.1;
   color: var(--maroon);
   margin: 2rem 0 0.75rem;
@@ -1232,7 +1038,7 @@ html.bare .vs {
   display: block;
   font-family: var(--display);
   font-weight: 400;
-  font-size: var(--step-2);
+  font-size: calc(var(--step-2) * var(--ds));
   line-height: 1;
   color: var(--red);
   margin-bottom: 0.25rem;
@@ -1343,6 +1149,8 @@ html.bare .vs {
 
 .legal {
   flex-basis: 100%;
+  margin-top: 1.1rem;
+  text-align: center;
   opacity: 0.85;
 }
 
@@ -1473,4 +1281,55 @@ html.bare .vs {
     animation: none !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ── title fonts on trial ───────────────────────────────────────────────── */
+/* Review aid, picked with the "Aa" button (src/components/TitleFont.astro).
+   --ds evens out how large each font looks in the headings; --name-scale keeps
+   "Havana Club" the same width in the header. Once a font is chosen, move its
+   three values into :root and delete the rest of this block. */
+
+html[data-font='yeseva'] {
+  --display: 'Yeseva One', Georgia, serif;
+  --ds: 0.94;
+  --name-scale: 0.93;
+}
+
+html[data-font='limelight'] {
+  --display: 'Limelight', Georgia, serif;
+  --ds: 0.9;
+  --name-scale: 0.86;
+}
+
+html[data-font='alfa'] {
+  --display: 'Alfa Slab One', Rockwell, Georgia, serif;
+  --ds: 0.86;
+  --name-scale: 0.86;
+}
+
+html[data-font='lilita'] {
+  --display: 'Lilita One', 'Arial Rounded MT Bold', ui-sans-serif, sans-serif;
+  --ds: 1.06;
+  --name-scale: 1.06;
+}
+
+html[data-font='righteous'] {
+  --display: 'Righteous', ui-sans-serif, sans-serif;
+}
+
+html[data-font='shrikhand'] {
+  --display: 'Shrikhand', Georgia, serif;
+  --ds: 0.9;
+  --name-scale: 0.87;
+}
+
+html[data-font='pacifico'] {
+  --display: 'Pacifico', 'Brush Script MT', cursive;
+  --ds: 0.94;
+}
+
+/* a script needs more room between lines */
+html[data-font='pacifico']
+  :is(.masthead__name, .opening__box h1, .block__title, .card__title, .address, .party__text h2, .page h1, .page h2, .prices b) {
+  line-height: 1.35;
 }

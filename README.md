@@ -65,7 +65,7 @@ every page of every design updates.
 
 The project currently holds three designs of the same site so they can be compared side by side.
 They share the content file, the photos and the "open tonight" logic; only the look and layout
-differ. A small **Design** pill at the bottom of every page (Classic / Poster / After dark)
+differ. A small **Design** pill at the bottom right of every page (Classic / Poster / After dark)
 switches between them and keeps you on the same page.
 
 | Design | URL | Layout | Stylesheet | Pages |
@@ -76,7 +76,9 @@ switches between them and keeps you on the same page.
 
 - **Classic.** The current site's structure and colours (red notice, maroon masthead with the
   mambo lady, slideshow next to "Learn & Dance", six night boxes, directions, a band for groups
-  and parties) rebuilt so it is sharp and works on a phone.
+  and parties) rebuilt so it is sharp and works on a phone. The header stays at the top of the
+  window: it starts tall, with the tagline, and shrinks to a slim bar once the page is scrolled
+  (links on a wide screen, a menu button on a phone).
 - **Poster.** Cream paper, big italic lettering, sun rays, a shuffling stack of photo prints.
 - **After dark.** Dark, photo-led: a wall of photo tiles that swap one at a time, a "tonight"
   card, and the week drawn as a 7pm–2am timetable.
@@ -84,22 +86,18 @@ switches between them and keeps you on the same page.
 Poster and After dark carry `<meta name="robots" content="noindex">` while they live under a
 prefix.
 
-### Classic: three navigation styles
+### Classic: title font
 
-The Classic header comes in three styles while one is being picked. `/nav` shows them side by
-side, the "Menu" pill at the bottom of each Classic page switches between them, and `?nav=1`,
-`?nav=2` or `?nav=3` on any Classic URL selects one.
+The "Aa" button in the design pill (bottom right, Classic pages only) swaps the font of the titles
+between eight options; the choice is remembered in that browser, and `?font=<id>` on any Classic
+URL selects one (`abril`, `yeseva`, `limelight`, `alfa`, `lilita`, `righteous`, `shrikhand`,
+`pacifico`). Abril Fatface is the default.
 
-1. **Tabs** — a strip of tabs under the masthead; it scrolls sideways on a phone.
-2. **Dropdown** (default) — links in the masthead with the nights under "Nights"; a menu button
-   on a phone.
-3. **Sticky bar** — a slim bar that stays at the top while scrolling; a menu button on a phone.
-
-To keep one: in `src/layouts/Classic.astro` delete the markup of the other two (`.tabs` for
-style 1, `.navline` + `.menubtn` + `.menu` for styles 2 and 3), the "Menu" pill and the review
-script at the top of `<head>` except its `classList.add('js')` line; in `src/styles/classic.css`
-delete the rules of the other styles and turn the chosen `html[data-nav='N']` rules into plain
-ones; delete `src/pages/nav.astro`.
+To keep one: in `src/styles/classic.css` move that font's values from the "title fonts on trial"
+block at the end of the file into `:root` (`--display`, `--ds`, `--name-scale`) and delete the
+block; in `src/layouts/Classic.astro` delete the `@fontsource` imports of the others, the
+`<TitleFont />` inside the design pill and the three `font` lines in the script at the top of
+`<head>`; delete `src/components/TitleFont.astro`.
 
 ### Picking one
 
@@ -125,7 +123,7 @@ Shared by all three: `src/data/site.ts`, `src/components/Tonight.astro`,
 | `…/contact` | Contact (in After dark this page also holds the directions) |
 | `/directions`, `/poster/directions` | Directions, same URL as the old site |
 | `/poster/photos` | All 162 photos (Poster only) |
-| `/logo`, `/nav` | Review pages: logo colour versions, navigation styles (delete before launch) |
+| `/logo` | Review page: logo colour versions (delete before launch) |
 
 `vercel.json` redirects the old `.php` addresses (`/nye.php`, `/tuesdays.php`, …) to the new ones.
 
@@ -139,6 +137,10 @@ npx vercel --prod   # production
 ```
 
 Or push the folder to a GitHub repository and import it at vercel.com/new.
+
+While this is a proposal, `vercel.json` sends `X-Robots-Tag: noindex` on every page so the copy
+does not show up in search results next to the real site. Delete that entry when the site goes
+live on the club's own domain.
 
 ## Not carried over
 

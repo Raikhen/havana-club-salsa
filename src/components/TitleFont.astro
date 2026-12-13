@@ -1,0 +1,186 @@
+---
+// Review aid (Classic only): an "Aa" button in the design pill that swaps the title font.
+// The choice is kept in this browser, and `?font=<id>` on any Classic URL selects one.
+// To keep a font: see "Title font" in the README, then delete this component.
+export const titleFonts = [
+  { id: 'abril', name: 'Abril Fatface', note: 'the one so far' },
+  { id: 'yeseva', name: 'Yeseva One', note: 'softer serif' },
+  { id: 'limelight', name: 'Limelight', note: 'marquee lettering' },
+  { id: 'alfa', name: 'Alfa Slab One', note: 'poster slab' },
+  { id: 'lilita', name: 'Lilita One', note: 'round and friendly' },
+  { id: 'righteous', name: 'Righteous', note: 'deco sans' },
+  { id: 'shrikhand', name: 'Shrikhand', note: 'retro italic' },
+  { id: 'pacifico', name: 'Pacifico', note: 'brush script' },
+];
+---
+
+<div class="tf" data-tf>
+  <button class="tf__btn" type="button" aria-expanded="false" aria-controls="tf-panel" title="Title font">
+    <span aria-hidden="true">Aa</span><span class="tf__sr">Title font</span>
+  </button>
+  <div class="tf__panel" id="tf-panel" hidden>
+    <p>Title font</p>
+    {
+      titleFonts.map((f) => (
+        <button type="button" data-font={f.id} data-family={f.name} aria-pressed="false">
+          <b style={`font-family:'${f.name}'`}>{f.name}</b>
+          <small>{f.note}</small>
+        </button>
+      ))
+    }
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    var root = document.querySelector('[data-tf]');
+    var btn = root.querySelector('.tf__btn');
+    var panel = root.querySelector('.tf__panel');
+    var options = panel.querySelectorAll('[data-font]');
+    function mark() {
+      var now = document.documentElement.dataset.font || 'abril';
+      options.forEach(function (o) {
+        o.setAttribute('aria-pressed', String(o.dataset.font === now));
+      });
+    }
+    function open(yes) {
+      panel.hidden = !yes;
+      btn.setAttribute('aria-expanded', String(yes));
+    }
+    btn.addEventListener('click', function () {
+      open(panel.hidden);
+    });
+    document.addEventListener('click', function (e) {
+      if (!root.contains(e.target)) open(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') open(false);
+    });
+    options.forEach(function (o) {
+      o.addEventListener('click', function () {
+        document.documentElement.dataset.font = o.dataset.font;
+        try {
+          localStorage.setItem('hc-font', o.dataset.font);
+        } catch (e) {}
+        mark();
+        // the header measures itself again on resize; do that once the new font is in
+        var again = function () {
+          window.dispatchEvent(new Event('resize'));
+        };
+        again();
+        if (document.fonts && document.fonts.load) {
+          document.fonts.load('40px "' + o.dataset.family + '"').then(again, again);
+        }
+      });
+    });
+    mark();
+  })();
+</script>
+
+<style>
+  .tf {
+    position: relative;
+    display: flex;
+    margin-left: 0.15rem;
+    padding-left: 0.35rem;
+    border-left: 1px solid rgb(255 255 255 / 0.22);
+  }
+
+  .tf__btn {
+    padding: 0.5rem 0.7rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-family: Georgia, serif;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .tf__btn:hover,
+  .tf__btn[aria-expanded='true'] {
+    background: rgb(255 255 255 / 0.14);
+  }
+
+  .tf__btn:focus-visible,
+  .tf__panel button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  .tf__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .tf__panel {
+    position: absolute;
+    right: -0.3rem;
+    bottom: calc(100% + 0.8rem);
+    display: grid;
+    gap: 0.1rem;
+    width: 15.5rem;
+    max-height: calc(100vh - 6rem);
+    overflow: auto;
+    padding: 0.5rem;
+    border-radius: 16px;
+    background: #17110f;
+    box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
+    white-space: normal;
+  }
+
+  .tf__panel[hidden] {
+    display: none;
+  }
+
+  .tf__panel p {
+    margin: 0;
+    padding: 0.35rem 0.6rem 0.4rem;
+    opacity: 0.6;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .tf__panel button {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 0.6rem;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .tf__panel button:hover {
+    background: rgb(255 255 255 / 0.14);
+  }
+
+  .tf__panel button[aria-pressed='true'] {
+    background: #fff;
+    color: #17110f;
+  }
+
+  .tf__panel b {
+    font-size: 19px;
+    font-weight: 400;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .tf__panel small {
+    opacity: 0.6;
+    font-size: 11px;
+    font-weight: 500;
+    text-align: right;
+  }
+</style>
